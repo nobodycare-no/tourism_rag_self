@@ -7,6 +7,7 @@ class NodeImportMilvus(BaseNode):
     name = "node_import_milvus"
 
     def process(self, state: ImportGraphState):
+        print(self.name)
 
 
         return state

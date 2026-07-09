@@ -7,5 +7,6 @@ class NodePDFToMD(BaseNode):
     name = "node_pdf_to_md"
 
     def process(self, state: ImportGraphState):
+        print(self.name)
 
         return state
