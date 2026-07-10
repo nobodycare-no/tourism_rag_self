@@ -1,5 +1,6 @@
 from langgraph.constants import START, END
 
+from processor.import_processor.base import setup_logging
 from processor.import_processor.exceptions import FileProcessingError
 from processor.import_processor.nodes.node_bge_embedding import NodeBGEEmbedding
 from processor.import_processor.nodes.node_document_split import NodeDocumentSplit
@@ -71,6 +72,8 @@ class KBImportWorkflow:
             return self.graph.invoke(state)
 
 if __name__ == "__main__":
+
+    setup_logging()
     graph = KBImportWorkflow()
 
     # init_state = {"is_md_read_enabled": False, "is_pdf_read_enabled": True}
@@ -84,6 +87,8 @@ if __name__ == "__main__":
     #
     # print(response2)
 
-    init_state = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\1.md"}
+    init_state = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\hak180使用说明书.pdf",
+                  "input_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs",
+                  "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"}
 
     print(graph.run(init_state))

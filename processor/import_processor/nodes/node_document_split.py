@@ -7,7 +7,7 @@ class NodeDocumentSplit(BaseNode):
     name = "node_document_split"
 
     def process(self, state: ImportGraphState):
-        print(self.name)
+        # print(self.name)
 
 
         return state

@@ -7,7 +7,7 @@ class NodeMDImg(BaseNode):
     name = "node_md_img"
 
     def process(self, state: ImportGraphState):
-        print(self.name)
+        # print(self.name)
 
 
         return state

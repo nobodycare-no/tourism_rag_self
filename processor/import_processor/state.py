@@ -42,6 +42,10 @@ class ImportGraphState(TypedDict, total=False):
 
     file_dir: str  # 导入(出)文件目录
 
+    input_dir: str # 导入文件目录
+
+    output_dir: str # 导出文件目录
+
     pdf_path: str  # PDF 文件路径
 
     md_path: str  # 转换后Markdown 文件路径
