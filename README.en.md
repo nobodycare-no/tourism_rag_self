@@ -41,7 +41,7 @@ uv pip install -U "mineru[all]" -i https://mirrors.aliyun.com/pypi/simple
 """
     mineru模型
 """
-模型缓存：$env:MODELSCOPE_CACHE="D:\ai_models\modelscope_cache"
+模型缓存：$env:MODELSCOPE_CACHE="D:\260525\phase4_git\knowledge_base\ai_models\modelscope_cache"
 下模型：mineru-models-download
 桌面客户端：https://mineru.net/
 测试：mineru -p xxx.pdf -o output --backend pipeline
