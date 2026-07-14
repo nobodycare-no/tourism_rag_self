@@ -87,7 +87,7 @@ if __name__ == "__main__":
     #
     # print(response2)
 
-    init_state = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\hak180使用说明书.pdf",
+    init_state = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\W585.pdf",
                   "input_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs",
                   "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"}
 

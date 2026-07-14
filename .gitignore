@@ -177,4 +177,6 @@ local_output/
 # models
 ai_models/
 
+.reasonix
+
 

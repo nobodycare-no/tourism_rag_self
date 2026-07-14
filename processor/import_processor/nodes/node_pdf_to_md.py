@@ -10,7 +10,7 @@ from processor.import_processor.base import BaseNode
 from processor.import_processor.exceptions import StateFieldError, FileProcessingError, PdfConversionError
 from processor.import_processor.state import ImportGraphState
 
-load_dotenv()
+# load_dotenv()
 
 class NodePDFToMD(BaseNode):
 

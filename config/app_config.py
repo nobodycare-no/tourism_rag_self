@@ -51,7 +51,10 @@ class ImportConfig:
         default_factory=lambda: os.getenv("ITEM_MODEL", "")
     )
     default_model: str = field(
-        default_factory=lambda: os.getenv("MODEL", "")
+        default_factory=lambda: os.getenv("LLM_DEFAULT_MODEL", "")
+    )
+    default_temperature: float = field(
+        default_factory=lambda: float(os.getenv("LLM_DEFAULT_TEMPERATURE", "0.1"))
     )
 
     # ==================== Milvus 配置 ====================
@@ -83,6 +86,10 @@ class ImportConfig:
         default_factory=lambda: os.getenv("MINIO_BUCKET_NAME", "")
     )
     minio_secure: bool = False
+
+    minio_img_dir: str = field(
+        default_factory=lambda: os.getenv("MINIO_IMG_DIR", "")
+    )
 
     # ==================== 向量配置 ====================
     embedding_dim: int = field(

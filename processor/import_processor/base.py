@@ -8,7 +8,7 @@ from abc import ABC, abstractmethod
 from typing import TypeVar, Optional
 import logging
 
-from processor.import_processor.config import ImportConfig, get_config
+from config.app_config import ImportConfig, get_config
 from processor.import_processor.exceptions import ImportProcessError
 # from utils.task_util import add_running_task, add_done_task
 
