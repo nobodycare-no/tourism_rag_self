@@ -37,6 +37,19 @@ class ImportConfig:
         default_factory=lambda: os.getenv("MINERU_API_TOKEN", "")
     )
 
+    # ==================== BGE-M3 配置 ====================
+    bge_m3_path: str = field(
+        default_factory=lambda: os.getenv("BGE_M3_PATH", "")
+    )
+
+    bge_device: str = field(
+        default_factory=lambda: os.getenv("BGE_DEVICE", "")
+    )
+
+    use_fp16: bool = field(
+        default_factory=lambda: os.getenv("BGE_FP16", "")
+    )
+
     # ==================== LLM 配置 ====================
     openai_api_base: str = field(
         default_factory=lambda: os.getenv("OPENAI_API_BASE", "")
@@ -69,6 +82,9 @@ class ImportConfig:
     )
     entity_name_collection: str = field(
         default_factory=lambda: os.getenv("ENTITY_NAME_COLLECTION", "")
+    )
+    milvus_db_name: str = field(
+        default_factory=lambda: os.getenv("MILVUS_DB_NAME", "")
     )
 
 

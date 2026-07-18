@@ -103,6 +103,8 @@ class NodeMDImg(BaseNode):
         pre_text = md_content[max(0, start - context_len): start]
         post_text = md_content[end:min(len(md_content), end + context_len)]
 
+        # print("图片下文：",post_text)
+
         return pre_text, post_text
 
     def _step3_generate_summaries(self, doc_stem: str, target_images: list[tuple[str, str, tuple[str, str]]]):
@@ -265,9 +267,12 @@ class NodeMDImg(BaseNode):
 if __name__ == "__main__":
     setup_logging()
 
+    with open(r"D:\260525\phase4_git\knowledge_base\local_output\B530\auto\B530.md", "r", encoding="utf-8") as f:
+        md_content = f.read()
+
     node = NodeMDImg()
 
-    initial_state = {"md_path": r"D:\260525\phase4_git\knowledge_base\local_output\B530\auto\B530.md", "md_content": ""}
+    initial_state = {"md_path": r"D:\260525\phase4_git\knowledge_base\local_output\B530\auto\B530.md", "md_content": md_content}
 
     node.process(initial_state)
 
