@@ -19,7 +19,7 @@ def get_milvus_client():
         _milvus_client.create_database(db_name)
         print(f"已创建数据库: {db_name}")
 
-    _milvus_client.using_database(db_name)
+    _milvus_client.use_database(db_name)
 
     return _milvus_client
 

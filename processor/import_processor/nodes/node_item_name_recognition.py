@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 
 from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate
@@ -11,6 +12,7 @@ from processor.import_processor.state import ImportGraphState
 from utils.bge_embedding import generate_embeddings
 from utils.llm_client import get_llm_client
 from utils.milvus_client import get_milvus_client
+from utils.escape_milvus_string import escape_milvus_string
 
 ITEM_SYSTEM_PROMPT = "你是一个专业的商品名称识别模型，请根据提供的信息，识别商品名称。"
 
@@ -48,8 +50,8 @@ class NodeItemNameRecognition(BaseNode):
 
         dense_vector, sparse_vector = self._step5_generate_vectors(item_name)
 
-        print("稠密向量:", dense_vector)
-        print("稀疏向量", sparse_vector)
+        # print("稠密向量:", dense_vector)
+        # print("稀疏向量", sparse_vector)
 
         self._step6_save_to_milvus(state, file_title, item_name, dense_vector, sparse_vector)
         #
@@ -75,7 +77,7 @@ class NodeItemNameRecognition(BaseNode):
 
         return file_title, chunks
 
-    def _step2_build_context(self, chunks: list[dict[str, str]]):
+    def _step2_build_context(self, chunks: list[dict[str, Any]]):
         parts: list[str] = []
         total_chars = 0
 
@@ -136,7 +138,7 @@ class NodeItemNameRecognition(BaseNode):
             return file_title
 
 
-    def _step4_update_chunks(self, state: ImportGraphState, chunks: list[dict[str, str]], item_name: str):
+    def _step4_update_chunks(self, state: ImportGraphState, chunks: list[dict[str, Any]], item_name: str):
         for chunk in chunks:
             chunk["item_name"] = item_name
 
@@ -169,25 +171,25 @@ class NodeItemNameRecognition(BaseNode):
             if not milvus_client.has_collection(collection_name):
                 self._create_item_name_collection(collection_name, milvus_client)
 
-                safe_item_name = self._escape_milvus_string(item_name)
+            safe_file_title = escape_milvus_string(file_title)
 
-                filter_expr = f'item_name=="{safe_item_name}"'
+            filter_expr = f'file_title=="{safe_file_title}"'
 
-                milvus_client.delete(collection_name = collection_name, filter=filter_expr)
+            milvus_client.delete(collection_name = collection_name, filter=filter_expr)
 
-                data = {
-                    "file_title": file_title,
-                    "item_name": item_name
-                }
+            data = {
+                "file_title": file_title,
+                "item_name": item_name
+            }
 
-                if dense_vector is not None:
-                    data["dense_vector"] = dense_vector
-                if sparse_vector is not None:
-                    data["sparse_vector"] = sparse_vector
+            if dense_vector is not None:
+                data["dense_vector"] = dense_vector
+            if sparse_vector is not None:
+                data["sparse_vector"] = sparse_vector
 
-                milvus_client.insert(collection_name = collection_name, data = [data])
+            milvus_client.insert(collection_name = collection_name, data = [data])
 
-                state["item_name"] = item_name
+            state["item_name"] = item_name
 
         except Exception as e:
             self.logger.warning(f"数据存入Milvus失败，原因: {str(e)}", exc_info=True)
@@ -234,12 +236,7 @@ class NodeItemNameRecognition(BaseNode):
             index_params = _build_index()
         )
 
-    def _escape_milvus_string(self, item_name: str):
-        safe_item_name = item_name.replace("\\", "\\\\").replace('"', '\\"').replace("'", "\\'")
-
-        return safe_item_name
-
-    def _step7_backup(self, chunks: list[dict[str, str]], state: ImportGraphState):
+    def _step7_backup(self, chunks: list[dict[str, Any]], state: ImportGraphState):
         backup_path = rf"{state.get('output_dir')}\{state.get('file_title')}\{state.get('file_title')}_chunks_item_name.json"
 
         try:
@@ -250,7 +247,7 @@ class NodeItemNameRecognition(BaseNode):
                     ensure_ascii=False,
                     indent=2
                 )
-                self.logger.info(f"步骤6：chunk_item_name结果备份成功，备份文件路径：{backup_path}")
+            self.logger.info(f"步骤6：chunk_item_name结果备份成功，备份文件路径：{backup_path}")
         except Exception as e:
             # 备份失败仅记录日志，不终止主流程
             self.logger.error(f"步骤6：chunk_item_name结果备份失败，错误信息：{str(e)}", exc_info=False)
@@ -261,7 +258,7 @@ if __name__ == "__main__":
     setup_logging()
     node = NodeItemNameRecognition()
 
-    json_path = r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs\W585\W585_chunks.json"
+    json_path = r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs\LJ2268系列用户手册\LJ2268系列用户手册_chunks.json"
 
     with open(json_path, "r", encoding="utf-8") as f:
         chunks_json = f.read()
@@ -270,7 +267,7 @@ if __name__ == "__main__":
 
     init_state = {
         "chunks": chunks_main,
-        "file_title": "W585",
+        "file_title": "LJ2268系列用户手册",
         "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"
     }
 

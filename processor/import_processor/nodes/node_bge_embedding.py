@@ -1,4 +1,5 @@
 import json
+from typing import Any
 
 from processor.import_processor.base import BaseNode, setup_logging
 from processor.import_processor.exceptions import StateFieldError
@@ -32,7 +33,7 @@ class NodeBGEEmbedding(BaseNode):
 
         return chunks
 
-    def _step2_generate_embeddings(self, chunks: list[dict[str, str]]):
+    def _step2_generate_embeddings(self, chunks: list[dict[str, Any]]):
         output_data = []
 
         batch_size = 10
@@ -59,7 +60,7 @@ class NodeBGEEmbedding(BaseNode):
 
         return output_data
 
-    def _step3_backup(self, embedding_chunks: list[dict[str, str]], state: ImportGraphState):
+    def _step3_backup(self, embedding_chunks: list[dict[str, Any]], state: ImportGraphState):
         backup_path = rf"{state.get('output_dir')}\{state.get('file_title')}\{state.get('file_title')}_chunks_embeddings.json"
 
         try:
@@ -84,10 +85,10 @@ if __name__ == "__main__":
     with open(json_path, "r", encoding="utf-8") as f:
         chunks_json = f.read()
 
-    chunks = json.loads(chunks_json)
+    chunks_main = json.loads(chunks_json)
 
     init_state = {
-        "chunks": chunks,
+        "chunks": chunks_main,
         "file_title": "W585",
         "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"
     }

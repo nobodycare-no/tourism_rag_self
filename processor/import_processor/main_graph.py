@@ -87,8 +87,21 @@ if __name__ == "__main__":
     #
     # print(response2)
 
-    init_state = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\W585.pdf",
+
+
+
+    # init_state_pdf = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\LJ2268系列用户手册.pdf",
+    #               "input_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs",
+    #               "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"}
+    #
+    # graph.run(init_state_pdf)
+
+
+
+    init_state_md = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\hak180使用说明书\hak180使用说明书.md",
                   "input_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs",
                   "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"}
 
-    print(graph.run(init_state))
+    graph.run(init_state_md)
+
+

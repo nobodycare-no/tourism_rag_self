@@ -1,6 +1,7 @@
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 from processor.import_processor.base import BaseNode
 from processor.import_processor.exceptions import StateFieldError
@@ -101,7 +102,7 @@ class NodeDocumentSplit(BaseNode):
         self.logger.info(f"文档粗切(按标题切分)完成, 共{len(sections)}个章节, 标题数量是{title_count}, 文本共有{len(lines)}行")
         return sections, title_count, len(lines)
 
-    def _step3_handle_no_title(self, content: str, sections: list[dict[str, str]], title_count: int, file_title: str):
+    def _step3_handle_no_title(self, content: str, sections: list[dict[str, Any]], title_count: int, file_title: str):
         if title_count == 0:
             self.logger.warning(f"步骤3: 未识别到任何MD标题, 将全文作为单个章节处理, 文件: {file_title}")
             return [
@@ -115,7 +116,7 @@ class NodeDocumentSplit(BaseNode):
         self.logger.debug(f"步骤3：检测到{title_count}个有效标题，无需兜底处理")
         return sections
 
-    def _step4_refine_chunks(self, sections: list[dict[str, str]]):
+    def _step4_refine_chunks(self, sections: list[dict[str, Any]]):
         refined_split = []
         # 切分过长章节并返回新列表
         for section in sections:
@@ -135,7 +136,7 @@ class NodeDocumentSplit(BaseNode):
         return final_sections
 
 
-    def _split_long_section(self, section: dict[str, str]):
+    def _split_long_section(self, section: dict[str, Any]):
         content = section.get("content", "")
 
         if len(content) <= self.config.max_content_length:
@@ -177,7 +178,7 @@ class NodeDocumentSplit(BaseNode):
         self.logger.debug(f"超长章节切分完成：{title} → 生成{len(sub_sections)}个子Chunk")
         return sub_sections
 
-    def _merge_short_sections(self, sections: list[dict[str, str]]):
+    def _merge_short_sections(self, sections: list[dict[str, Any]]):
         if not sections:
             self.logger.debug("待合并Chunk列表为空，直接返回")
             return []
@@ -196,7 +197,7 @@ class NodeDocumentSplit(BaseNode):
 
             if is_current_short and is_same_parent and has_parent:
                 parent_title = section.get("parent_title")
-                next_content = section.get["content"]
+                next_content = section.get("content")
                 if next_content.startswith(parent_title):
                     next_content = next_content[len(parent_title):].lstrip()
                     current_chunk["content"] += "\n\n" + next_content
@@ -223,7 +224,7 @@ class NodeDocumentSplit(BaseNode):
         self.logger.info(f"MD原始文本总行数：{lines_count}")
         self.logger.info(f"最终生成Chunk数量：{chunk_num}")
 
-    def _step6_backup(self, state: ImportGraphState, sections: list[dict[str, str]]):
+    def _step6_backup(self, state: ImportGraphState, sections: list[dict[str, Any]]):
 
         try:
             backup_path = rf"{state.get('output_dir')}\{state.get('file_title')}\{state.get('file_title')}_chunks.json"
@@ -244,7 +245,7 @@ class NodeDocumentSplit(BaseNode):
 if __name__ == "__main__":
     node = NodeDocumentSplit()
 
-    with open(r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs\W585\W585_new_test.md", "r", encoding="utf-8") as f:
+    with open(r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs\W585\W585_new.md", "r", encoding="utf-8") as f:
         md_content = f.read()
 
 
