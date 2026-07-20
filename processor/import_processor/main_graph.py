@@ -1,7 +1,6 @@
 from langgraph.constants import START, END
 
 from processor.import_processor.base import setup_logging
-from processor.import_processor.exceptions import FileProcessingError
 from processor.import_processor.nodes.node_bge_embedding import NodeBGEEmbedding
 from processor.import_processor.nodes.node_document_split import NodeDocumentSplit
 from processor.import_processor.nodes.node_entry import NodeEntry

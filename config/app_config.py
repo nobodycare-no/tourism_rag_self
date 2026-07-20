@@ -87,6 +87,14 @@ class ImportConfig:
         default_factory=lambda: os.getenv("MILVUS_DB_NAME", "")
     )
 
+    # ==================== Mongo 配置 ====================
+    mongo_url: str = field(
+        default_factory = lambda: os.getenv("MONGO_URL", "")
+    )
+
+    mongo_db_name: str = field(
+        default_factory=lambda: os.getenv("MONGO_DB_NAME", "")
+    )
 
     # ==================== MinIO 配置 ====================
     minio_endpoint: str = field(
