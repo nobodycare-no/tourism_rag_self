@@ -19,9 +19,6 @@ from utils.mongo_history import get_recent_messages, save_chat_message, update_m
 
 
 class NodeItemNameConfirm(NodeBase):
-    """
-    节点功能：确认用户问题中的核心商品名称。
-    """
 
     name: str = "node_item_name_confirm"
 
@@ -42,24 +39,24 @@ class NodeItemNameConfirm(NodeBase):
         item_names = extracted_res.get("item_names")
         rewritten_query = extracted_res.get("rewritten_query", original_query)
 
-        print("item_names为:")
-        for item_name in item_names:
-            print(item_name)
-
-        print("rewritten_query为:")
-        print(rewritten_query)
+        # print("item_names为:")
+        # for item_name in item_names:
+        #     print(item_name)
+        #
+        # print("rewritten_query为:")
+        # print(rewritten_query)
 
         align_result = {}
         if item_names:
             query_results = self._step5_vectorize_and_query(item_names)
             align_result = self._step6_align_item_names(query_results)
 
-            print("query_results为:")
-            for query_result in query_results:
-                print(query_result)
-
-            print("align_result为:")
-            print(align_result)
+            # print("query_results为:")
+            # for query_result in query_results:
+            #     print(query_result)
+            #
+            # print("align_result为:")
+            # print(align_result)
         else:
             logger.info("未提取到商品名，跳过向量检索")
 
@@ -112,7 +109,7 @@ class NodeItemNameConfirm(NodeBase):
                 "query": original_query
             })
 
-            print("chat prompt为", chat_prompt)
+            # print("chat prompt为", chat_prompt)
 
             extracted_res = llm.invoke(chat_prompt)
 

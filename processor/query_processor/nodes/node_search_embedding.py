@@ -3,25 +3,66 @@
 from processor.query_processor.base import NodeBase
 from processor.query_processor.state import QueryGraphState
 from processor.query_processor.logger import logger
+from utils.bge_embedding import generate_embeddings
+from utils.milvus_client import get_milvus_client
+from utils.milvus_search import create_hybrid_search_requests, hybrid_search
 
 
 class NodeSearchEmbedding(NodeBase):
-     """
-    节点功能：基于已确认主体名+改写后的用户问题，执行Milvus向量数据库混合检索
-    """
 
-     # 覆盖基类的 name 属性，标识节点名称
-     name: str = "node_search_embedding"
+    name: str = "node_search_embedding"
 
-     def process(self, state: QueryGraphState) -> QueryGraphState:
-         """
-         节点逻辑
-         :param state: 工作流状态对象
-         :return: 更新后的状态对象
-         """
+    def process(self, state: QueryGraphState):
 
-         # TODO
-         logger.info(f"【{self.name}】节点逻辑")
+        try:
+            rewritten_query = state.get("rewritten_query")
+            item_names = state.get("item_names")
 
-         # return state
-         return {"embedding_chunks":  []}
+            embeddings = generate_embeddings([rewritten_query])
+            dense_vector = embeddings["dense"][0]
+            sparse_vector = embeddings["sparse"][0]
+
+            collection_name = self.config.chunks_collection
+
+            expr = None
+            if item_names:
+                expr = f"item_name in {item_names}"
+                logger.info(f"过滤条件: {expr}")
+            else:
+                logger.info("未指定商品名过滤，将全库检索")
+
+            reqs = create_hybrid_search_requests(
+                dense_vector = dense_vector,
+                sparse_vector = sparse_vector,
+                expr = expr,
+                limit = 10
+            )
+
+            logger.info("开始执行Milvus混合检索...")
+
+            client = get_milvus_client()
+            res = hybrid_search(
+                client = client,
+                collection_name = collection_name,
+                reqs = reqs,
+                ranker_weights = (0.8, 0.2),
+                output_fields = ["content", "item_name"]
+            )
+
+            # print(res[0])
+
+            return {"embedding_chunks": res[0] if res else []}
+
+
+        except Exception as e:
+            logger.exception(f"向量搜索失败: {e}")
+            return {"embedding_chunks": []}
+
+if __name__ == "__main__":
+    node = NodeSearchEmbedding()
+    init_state = {
+        "item_names": ["联想LJ2268系列激光打印机", "BrotherHAK180扫描仪"],
+        "rewritten_query": "请问LJ2268是什么产品？"
+    }
+
+    node.process(init_state)
