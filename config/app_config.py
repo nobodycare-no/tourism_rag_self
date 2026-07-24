@@ -70,6 +70,15 @@ class ImportConfig:
         default_factory=lambda: float(os.getenv("LLM_DEFAULT_TEMPERATURE", "0.1"))
     )
 
+    # ==================== tavily 配置 ====================
+    tavily_base_url: str = field(
+        default_factory=lambda: os.getenv("MCP_DASHSCOPE_BASE_URL", "")
+    )
+
+    tavily_api_key: str = field(
+        default_factory=lambda: os.getenv("MCP_API_KEY", "")
+    )
+
     # ==================== Milvus 配置 ====================
     milvus_url: str = field(
         default_factory=lambda: os.getenv("MILVUS_URL", "")
@@ -120,6 +129,15 @@ class ImportConfig:
         default_factory=lambda: int(os.getenv("EMBEDDING_DIM", "1024"))
     )
     embedding_batch_size: int = 8
+
+    # ==================== rerank模型配置 ====================
+    rerank_model: str = field(
+        default_factory=lambda: os.getenv("TEXT_RERANK_MODEL", "")
+    )
+
+    rerank_instruct: str = field(
+        default_factory=lambda: os.getenv("TEXT_REARANK_INSTRUCT", "")
+    )
 
     # ==================== 速率限制 ====================
     requests_per_minute: int = 15  # 图片总结 API 速率限制

@@ -40,13 +40,13 @@ class NodeSearchEmbedding(NodeBase):
 
             logger.info("开始执行Milvus混合检索...")
 
-            client = get_milvus_client()
+            milvus_client = get_milvus_client()
             res = hybrid_search(
-                client = client,
+                client = milvus_client,
                 collection_name = collection_name,
                 reqs = reqs,
                 ranker_weights = (0.8, 0.2),
-                output_fields = ["content", "item_name"]
+                output_fields = ["chunk_id", "content", "item_name"]
             )
 
             # print(res[0])

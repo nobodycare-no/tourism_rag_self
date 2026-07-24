@@ -18,6 +18,8 @@ class QueryGraphState(TypedDict):
     hyde_embedding_chunks: list  # 已向量化的假设性问题切片
     web_search_docs: list  # 网络搜索回来的文档
 
+    hyde_doc: str # 假设性文档
+
     # 排序过程中的数据
     rrf_chunks: list  # RRF 融合排序后的切片
     reranked_docs: list  # 重排序后的最终 Top-K 文档
