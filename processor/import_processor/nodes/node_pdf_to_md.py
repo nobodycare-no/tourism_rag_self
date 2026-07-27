@@ -188,7 +188,7 @@ class NodePDFToMD(BaseNode):
 
 if __name__ == "__main__":
     node = NodePDFToMD()
-    initial_state = {"pdf_path": r"D:\260525\phase4_git\knowledge_base\front_input\H3C LA2608室内无线网关 用户手册-6W100-整本手册.pdf",
-                     "input_dir": r"D:\260525\phase4_git\knowledge_base\front_input",
-                     "output_dir": r"D:\260525\phase4_git\knowledge_base\front_input"}
+    initial_state = {"pdf_path": r"D:\260525\phase4_git\knowledge_base\local_input\manual_cs_250-1187-E_GC251DNS_V0100.pdf",
+                     "input_dir": r"D:\260525\phase4_git\knowledge_base\local_input",
+                     "output_dir": r"D:\260525\phase4_git\knowledge_base\local_output"}
     node.process(initial_state)

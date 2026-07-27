@@ -17,7 +17,7 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, BackgroundTasks, UploadFile, File
 from starlette.middleware.cors import CORSMiddleware
 
-
+from query_processor.logger import logger
 from utils.minio_client import get_minio_client
 from utils.task_utils import add_running_task, add_done_task, update_task_status, get_task_status, get_done_task_list, \
     get_running_task_list
@@ -89,7 +89,7 @@ def run_graph_task(task_id: str, input_dir: str, output_dir: str, import_file_pa
     except Exception as e:
         # 5. 捕获全流程异常，更新任务全局状态为：失败，并记录错误日志（含堆栈）
         update_task_status(task_id, "failed")
-        print(f"[{task_id}] LangGraph全流程执行失败，异常信息：{str(e)}", exc_info=True)
+        logger.error(f"[{task_id}] LangGraph全流程执行失败，异常信息：{str(e)}", exc_info=True)
 
 
 # 5. 核心接口：文件上传接口

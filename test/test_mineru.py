@@ -12,7 +12,7 @@ import time
 # env["MINERU_MODEL_SOURCE"] = "local"
 
 # 1. 构建命令行
-cmd = r"mineru -p D:\260525\phase4_git\knowledge_base\local_input\B530.pdf -o D:\260525\phase4_git\knowledge_base\local_output --backend pipeline"
+cmd = r"mineru -p D:\260525\phase4_git\knowledge_base\local_input\hl3070使用说明书.pdf -o D:\260525\phase4_git\knowledge_base\local_output --backend pipeline"
 
 process_start_time = time.time()
 
