@@ -70,37 +70,37 @@ class KBImportWorkflow:
         else:
             return self.graph.invoke(state)
 
-if __name__ == "__main__":
-
-    setup_logging()
-    graph = KBImportWorkflow()
-
-    # init_state = {"is_md_read_enabled": False, "is_pdf_read_enabled": True}
-    #
-    # response1 = graph.run(state = init_state, stream = True)
-    #
-    # for event in response1:
-    #     print(event)
-
-    # response2 =  graph.run(init_state)
-    #
-    # print(response2)
-
-
-
-
-    # init_state_pdf = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\LJ2268系列用户手册.pdf",
-    #               "input_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs",
-    #               "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"}
-    #
-    # graph.run(init_state_pdf)
-
-
-
-    init_state_md = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\hak180使用说明书\hak180使用说明书.md",
-                  "input_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs",
-                  "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"}
-
-    graph.run(init_state_md)
+# if __name__ == "__main__":
+#
+#     setup_logging()
+#     graph = KBImportWorkflow()
+#
+#     # init_state = {"is_md_read_enabled": False, "is_pdf_read_enabled": True}
+#     #
+#     # response1 = graph.run(state = init_state, stream = True)
+#     #
+#     # for event in response1:
+#     #     print(event)
+#
+#     # response2 =  graph.run(init_state)
+#     #
+#     # print(response2)
+#
+#
+#
+#
+#     # init_state_pdf = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\LJ2268系列用户手册.pdf",
+#     #               "input_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs",
+#     #               "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"}
+#     #
+#     # graph.run(init_state_pdf)
+#
+#
+#
+#     init_state_md = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\Aolynk CB304n Cable网桥 用户手册-5W100-整本手册.pdf",
+#                   "input_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs",
+#                   "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"}
+#
+#     graph.run(init_state_md)
 
 

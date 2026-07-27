@@ -73,10 +73,24 @@ if __name__ == "__main__":
     graph = KBQueryWorkflow()
     # graph.run({})
 
-    for chunk in graph.run({}, stream = True):
-        print(chunk)
+    init_state = {
+        "session_id": "test_session",
+        "original_query": "联想LJ2268系列激光打印机是个什么玩意？"
+    }
 
-    print(graph.graph.get_graph().draw_ascii())
+    # for chunk in graph.run(init_state, stream = True):
+    #     print(chunk)
+
+    result = graph.run(init_state)
+
+    answer = result.get("answer")
+    if answer and len(answer) > 10:
+        print(f"[PASS] 答案生成成功 (长度: {len(answer)})")
+        print(f"答案预览: {answer}...")
+    else:
+        print(f"[WARN] 答案生成可能异常 (Content: {answer})")
+
+    # print(graph.graph.get_graph().draw_ascii())
 
 
 

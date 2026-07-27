@@ -183,8 +183,8 @@ class NodeItemNameRecognition(BaseNode):
         def _build_schema():
             schema = (milvus_client.create_schema(auto_id = True, enable_dynamic_field = True)
                       .add_field(field_name = "pk", datatype = DataType.INT64, is_primary = True)
-                      .add_field(field_name="file_title", datatype=DataType.VARCHAR, max_length = 100)
-                      .add_field(field_name="item_name", datatype=DataType.VARCHAR, max_length = 100)
+                      .add_field(field_name="file_title", datatype=DataType.VARCHAR, max_length = 65535)
+                      .add_field(field_name="item_name", datatype=DataType.VARCHAR, max_length = 65535)
                       .add_field(field_name="dense_vector", datatype=DataType.FLOAT_VECTOR, dim = 1024)
                       .add_field(field_name="sparse_vector", datatype=DataType.SPARSE_FLOAT_VECTOR))
 

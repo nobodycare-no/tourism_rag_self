@@ -139,6 +139,15 @@ class ImportConfig:
         default_factory=lambda: os.getenv("TEXT_REARANK_INSTRUCT", "")
     )
 
+    # ==================== 前端输出文件地址 ====================
+    front_output_dir: str = field(
+        default_factory=lambda: os.getenv("FRONT_OUTPUT_DIR", "")
+    )
+
+    front_input_dir: str = field(
+        default_factory=lambda: os.getenv("FRONT_INPUT_DIR", "")
+    )
+
     # ==================== 速率限制 ====================
     requests_per_minute: int = 15  # 图片总结 API 速率限制
 
