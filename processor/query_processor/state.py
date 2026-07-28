@@ -29,7 +29,8 @@ class QueryGraphState(TypedDict):
     answer: str  # 最终生成的答案
 
     # 辅助信息
-    item_names: List[str]  # 提取出的商品名称
+    # item_names: List[str]  # 提取出的商品名称
+    cities: list[str] # LLM提取的目的地城市名
     rewritten_query: str  # 改写后的问题
     history: list  # 历史对话记录
     is_stream: bool  # 是否流式输出

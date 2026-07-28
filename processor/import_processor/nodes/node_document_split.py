@@ -17,10 +17,10 @@ class NodeDocumentSplit(BaseNode):
         # print(self.name)
 
         # 统一换行格式
-        content, file_title = self._step1_get_inputs(state)
+        content, file_title, cities = self._step1_get_inputs(state)
 
         # 按照标题切分
-        sections, title_count, lines_count = self._step2_split_by_titles(content, file_title)
+        sections, title_count, lines_count = self._step2_split_by_titles(content, file_title, cities)
 
         # for section in sections:
         #     print(section["content"])
@@ -29,7 +29,7 @@ class NodeDocumentSplit(BaseNode):
         # print("行数", lines_count)
 
         # 无标题兜底
-        sections = self._step3_handle_no_title(content, sections, title_count, file_title)
+        sections = self._step3_handle_no_title(content, sections, title_count, file_title, cities)
 
         # chunk精细化处理, 长切短合
         sections = self._step4_refine_chunks(sections)
@@ -60,9 +60,11 @@ class NodeDocumentSplit(BaseNode):
 
         md_content = md_content.replace("\r\n", "\n").replace("\r", "\n")
 
-        return md_content, file_title
+        cities = state.get("cities",[])
 
-    def _step2_split_by_titles(self, content: str, file_title: str):
+        return md_content, file_title, cities
+
+    def _step2_split_by_titles(self, content: str, file_title: str, cities: list[str]):
         title_pattern = re.compile(r"^\s*#{1,6}\s+.+")
 
         lines = content.split("\n")
@@ -78,7 +80,8 @@ class NodeDocumentSplit(BaseNode):
             sections.append({
                 "title": current_title,
                 "content": "\n".join(current_lines),
-                "file_title": file_title
+                "file_title": file_title,
+                "cities": cities
             })
 
         for line in lines:
@@ -102,14 +105,15 @@ class NodeDocumentSplit(BaseNode):
         self.logger.info(f"文档粗切(按标题切分)完成, 共{len(sections)}个章节, 标题数量是{title_count}, 文本共有{len(lines)}行")
         return sections, title_count, len(lines)
 
-    def _step3_handle_no_title(self, content: str, sections: list[dict[str, Any]], title_count: int, file_title: str):
+    def _step3_handle_no_title(self, content: str, sections: list[dict[str, Any]], title_count: int, file_title: str, cities: list[str]):
         if title_count == 0:
             self.logger.warning(f"步骤3: 未识别到任何MD标题, 将全文作为单个章节处理, 文件: {file_title}")
             return [
                 {
                     "title": "无标题",
                     "content": content,
-                    "file_title": file_title
+                    "file_title": file_title,
+                    "cities": cities
                 }
             ]
 
@@ -172,7 +176,8 @@ class NodeDocumentSplit(BaseNode):
                 "content": full_text,
                 "parent_title": title,
                 "part": index,
-                "file_title": section.get("file_title")
+                "file_title": section.get("file_title"),
+                "cities": section.get("cities", [])
             })
 
         self.logger.debug(f"超长章节切分完成：{title} → 生成{len(sub_sections)}个子Chunk")
@@ -245,11 +250,11 @@ class NodeDocumentSplit(BaseNode):
 if __name__ == "__main__":
     node = NodeDocumentSplit()
 
-    with open(r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs\W585\W585_new.md", "r", encoding="utf-8") as f:
+    with open(r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\input\成都交通指南.md", "r", encoding="utf-8") as f:
         md_content = f.read()
 
 
-    init_state = {"md_content": md_content, "file_title": "W585", "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"}
+    init_state = {"md_content": md_content, "file_title": "成都交通指南", "output_dir": r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\output", "cities": ["成都", "日本"]}
 
     res = node.process(init_state)
 

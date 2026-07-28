@@ -83,14 +83,17 @@ class ImportConfig:
     milvus_url: str = field(
         default_factory=lambda: os.getenv("MILVUS_URL", "")
     )
-    chunks_collection: str = field(
-        default_factory=lambda: os.getenv("CHUNKS_COLLECTION", "")
+    # chunks_collection: str = field(
+    #     default_factory=lambda: os.getenv("CHUNKS_COLLECTION", "")
+    # )
+    # item_name_collection: str = field(
+    #     default_factory=lambda: os.getenv("ITEM_NAME_COLLECTION", "")
+    # )
+    tourism_cities_collection: str = field(
+        default_factory=lambda: os.getenv("TOURISM_CITIES_COLLECTION", "")
     )
-    item_name_collection: str = field(
-        default_factory=lambda: os.getenv("ITEM_NAME_COLLECTION", "")
-    )
-    entity_name_collection: str = field(
-        default_factory=lambda: os.getenv("ENTITY_NAME_COLLECTION", "")
+    tourism_chunks_collection: str = field(
+        default_factory=lambda: os.getenv("TOURISM_CHUNKS_COLLECTION", "")
     )
     milvus_db_name: str = field(
         default_factory=lambda: os.getenv("MILVUS_DB_NAME", "")

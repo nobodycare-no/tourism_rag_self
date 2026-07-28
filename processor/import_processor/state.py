@@ -54,7 +54,10 @@ class ImportGraphState(TypedDict, total=False):
 
     file_title: str  # 文件标题（不含扩展名）
 
-    item_name: str  # 识别出的商品/产品名称(方便程序员用)
+    # item_name: str  # 识别出的商品/产品名称(方便程序员用)
+
+    # ==================== 旅游元数据 ====================
+    cities: list[str]  # 城市/地区，如"成都""三亚"
 
     # ==================== 处理中间数据 ====================
 
@@ -89,7 +92,9 @@ GRAPH_DEFAULT_STATE: ImportGraphState = {
 
     "chunks": [],
 
-    "item_name": "",
+    # "item_name": "",
+
+    "cities": []
 
 }
 
