@@ -175,6 +175,7 @@ local_input/
 local_output/
 front_input/
 front_output/
+inputs/
 
 # models
 ai_models/
