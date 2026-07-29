@@ -29,7 +29,7 @@ class NodeRrf(NodeBase):
             "rrf_chunks": rrf_chunks
         }
 
-    def _rrf_merge(self, rrf_inputs: list[tuple[list, int]], k: int = 60, max_results: int = 10):
+    def _rrf_merge(self, rrf_inputs: list[tuple[list, int]], k: int = 60, max_results: int = 100):
         chunk_scores = {}
         chunk_data = {}
 

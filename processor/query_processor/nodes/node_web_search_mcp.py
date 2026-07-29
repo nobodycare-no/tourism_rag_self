@@ -25,7 +25,7 @@ class NodeWebSearchMcp(NodeBase):
             if result:
                 docs = self._format_search_results(result)
 
-                print(docs)
+                # print(docs)
 
                 # docs.append({
                 #     "title": title,

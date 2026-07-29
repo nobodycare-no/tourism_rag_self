@@ -10,9 +10,9 @@ from utils.reranker_http import rerank_documents
 # Rerank / TopK 全局常量
 # -----------------------------
 # 动态 TopK 硬上限：最多取前 N 条（<=10）
-RERANK_MAX_TOPK: int = 10
+RERANK_MAX_TOPK: int = 100
 # 最小 TopK：至少保留前 N 条（>=1，且 <= RERANK_MAX_TOPK）
-RERANK_MIN_TOPK: int = 3 #总数最少条数
+RERANK_MIN_TOPK: int = 10 #总数最少条数
 
 # 断崖阈值（绝对，判断高分文档）
 RERANK_GAP_ABS: float = 0.5
@@ -31,10 +31,11 @@ class NodeRerank(NodeBase):
         sorted_scored_docs = self._step2_rerank_merged_docs(state, merged_docs)
 
         # print(sorted_scored_docs)
+        cities = state.get("cities", [])
 
         cutoff_docs = self._step3_cliff_cutoff(sorted_scored_docs)
 
-        print(cutoff_docs)
+        # print(cutoff_docs)
 
         return {"reranked_docs": cutoff_docs}
 
@@ -48,7 +49,7 @@ class NodeRerank(NodeBase):
 
             format_rrf_doc = {
                 "chunk_id": rrf_doc.get("chunk_id"),
-                "item_name": rrf_doc.get("item_name"),
+                "city": rrf_doc.get("city"),
                 "content": rrf_doc.get("content"),
                 "url": None,
                 "source": "local"
@@ -59,7 +60,7 @@ class NodeRerank(NodeBase):
 
             format_web_doc = {
                 "chunk_id": None,
-                "item_name": web_doc.get("title"),
+                "city": web_doc.get("title"),
                 "content": web_doc.get("snippet"),
                 "url": web_doc.get("url"),
                 "source": "web"
@@ -143,24 +144,24 @@ if __name__ == "__main__":
         "rrf_chunks": [
             {
                 "chunk_id": "local_1",
-                "item_name": "主板维修手册",
+                "city": "主板维修手册",
                 "content": "主板短路通常表现为通电后风扇转一下就停，可以使用万用表的蜂鸣档测量。"
             },
             {
                 "chunk_id": "local_2",
-                "item_name": "闲聊",
+                "city": "闲聊",
                 "content": "今天中午去吃猪脚饭吧，这块主板外观很漂亮。"
             },
         ],
         "web_search_docs": [
             {
                 "url": "https://example.com/repair",
-                "item_name": "短路查修指南",
+                "city": "短路查修指南",
                 "snippet": "主板通电前先打各主供电电感对地阻值，阻值偏低就是短路。"
             },
             {
                 "url": "https://example.com/news",
-                "item_name": "科技新闻",
+                "city": "科技新闻",
                 "snippet": "苹果发布新款手机，A系列芯片性能提升20%。"
             },
         ],

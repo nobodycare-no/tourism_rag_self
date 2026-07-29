@@ -2,7 +2,7 @@ from langgraph.constants import START, END
 from langgraph.graph import StateGraph
 
 from processor.query_processor.nodes.node_answer_output import NodeAnswerOutput
-from processor.query_processor.nodes.node_item_name_confirm import NodeItemNameConfirm
+from processor.query_processor.nodes.node_city_name_confirm import NodeCitiesConfirm
 from processor.query_processor.nodes.node_rerank import NodeRerank
 from processor.query_processor.nodes.node_rrf import NodeRrf
 from processor.query_processor.nodes.node_search_embedding import NodeSearchEmbedding
@@ -24,7 +24,7 @@ class KBQueryWorkflow:
     def build_graph(self):
         builder = StateGraph(state_schema = QueryGraphState)
 
-        builder.add_node(NodeItemNameConfirm())
+        builder.add_node(NodeCitiesConfirm())
         builder.add_node(NodeSearchEmbedding())
         builder.add_node(NodeSearchEmbeddingHyde())
         builder.add_node(NodeWebSearchMcp())
@@ -32,10 +32,10 @@ class KBQueryWorkflow:
         builder.add_node(NodeRerank())
         builder.add_node(NodeAnswerOutput())
 
-        builder.add_edge(START, "NodeItemNameConfirm")
+        builder.add_edge(START, "NodeCitiesConfirm")
 
         builder.add_conditional_edges(
-            "NodeItemNameConfirm",
+            "NodeCitiesConfirm",
             self._route_after_item_name_confirm,
             {
                 "NodeAnswerOutput": "NodeAnswerOutput",
@@ -74,8 +74,8 @@ if __name__ == "__main__":
     # graph.run({})
 
     init_state = {
-        "session_id": "test_session",
-        "original_query": "联想LJ2268系列激光打印机是个什么玩意？"
+        "original_query": "成都啷个玩嘞？",
+        "session_id": "main_graph_test"
     }
 
     # for chunk in graph.run(init_state, stream = True):

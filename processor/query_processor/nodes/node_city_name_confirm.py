@@ -1,4 +1,4 @@
-# processor/query_processor/nodes/node_item_name_confirm.py
+# processor/query_processor/nodes/node_city_name_confirm.py
 
 import json
 from typing import TypedDict, Any
@@ -15,12 +15,12 @@ from utils.bge_embedding import generate_embeddings
 from utils.llm_client import get_llm_client
 from utils.milvus_client import get_milvus_client
 from utils.milvus_search import create_hybrid_search_requests, hybrid_search
-from utils.mongo_history import get_recent_messages, save_chat_message, update_message_item_names
+from utils.mongo_history import get_recent_messages, save_chat_message, update_message_cities
 
 
-class NodeItemNameConfirm(NodeBase):
+class NodeCitiesConfirm(NodeBase):
 
-    name: str = "node_item_name_confirm"
+    name: str = "node_cities_confirm"
 
     def process(self, state: QueryGraphState):
 
@@ -51,12 +51,12 @@ class NodeItemNameConfirm(NodeBase):
             query_results = self._step5_vectorize_and_query(cities)
             align_result = self._step6_align_city_names(query_results)
 
-            print("query_results为:")
-            for query_result in query_results:
-                print(query_result)
-
-            print("align_result为:")
-            print(align_result)
+            # print("query_results为:")
+            # for query_result in query_results:
+            #     print(query_result)
+            #
+            # print("align_result为:")
+            # print(align_result)
         else:
             logger.info("未提取到地名，跳过向量检索")
 
@@ -283,7 +283,7 @@ class NodeItemNameConfirm(NodeBase):
 
             # 开始更新
             if ids_to_update:
-                update_message_item_names(ids_to_update, confirmed)
+                update_message_cities(ids_to_update, confirmed)
 
             cities = confirmed
             return cities, answer
@@ -323,9 +323,9 @@ if __name__ == "__main__":
     }
 
     # 创建节点对象
-    node_item_name_confirm = NodeItemNameConfirm()
+    node_cities_confirm = NodeCitiesConfirm()
     # 执行节点的单元测试
-    result = node_item_name_confirm.process(init_state)
+    result = node_cities_confirm.process(init_state)
     # 将返回的图状态进行json序列化
     # json_state = json.dumps(result, ensure_ascii=False, indent=4)
     # 输出

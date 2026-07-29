@@ -108,7 +108,7 @@ class NodeAnswerOutput(NodeBase):
         # 1. 获取问题和商品名
         # 优先使用重写后的问题
         question = state.get("rewritten_query") or state.get("original_query", "")
-        item_names = state["item_names"]
+        cities = state.get("cities", [])
 
         # 2. 格式化上下文文档
         context_str, char_budget = self._format_reranked_docs(
@@ -121,13 +121,13 @@ class NodeAnswerOutput(NodeBase):
         )
 
         # 4. 格式化 Item Names (提问商品)
-        item_names_str = ", ".join(item_names) if item_names else "无指定商品"
+        cities_str = ", ".join(cities) if cities else "无指定目的地"
 
         # 5. 组装提示词
         prompt = ANSWER_PROMPT.format(
             context=context_str or "无参考内容",
             history=history_str if history_str else "暂无历史对话",
-            item_names=item_names_str,
+            cities=cities_str,
             question=question,
         )
         logger.info(f"组装后的提示词为：{prompt}")
@@ -158,7 +158,7 @@ class NodeAnswerOutput(NodeBase):
                 ("source", "[source={}]"),
                 ("chunk_id", "[chunk_id={}]"),
                 ("url", "[url={}]"),
-                ("title", "[title={}]"),
+                ("city", "[city={}]"),
             ]:
                 field_value = str(doc.get(field)).strip()
                 if field_value:
@@ -325,7 +325,7 @@ class NodeAnswerOutput(NodeBase):
         """
         session_id = state.get("session_id", "default")
         answer = (state.get("answer") or "").strip()
-        item_names = state.get("item_names") or []
+        cities = state.get("cities") or []
 
         try:
             if answer:
@@ -334,7 +334,7 @@ class NodeAnswerOutput(NodeBase):
                     role="assistant",
                     text=answer,
                     rewritten_query="",
-                    item_names=item_names,
+                    cities=cities,
                     image_urls=image_urls,
                     message_id=None
                 )

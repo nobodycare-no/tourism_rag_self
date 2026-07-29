@@ -89,7 +89,7 @@ def save_chat_message(
 
         return str(result.inserted_id)
 
-def update_message_item_names(ids: list[str], item_names: list[str]):
+def update_message_cities(ids: list[str], cities: list[str]):
 
     mongo_tool = get_history_mongo_tool()
 
@@ -98,14 +98,14 @@ def update_message_item_names(ids: list[str], item_names: list[str]):
 
         result = mongo_tool.chat_message.update_many(
             {"_id": {"$in": object_ids}},
-            {"$set": {"item_names": item_names}}
+            {"$set": {"cities": cities}}
         )
 
-        logger.info(f"Updated {result.modified_count} records to item_names: {item_names}")
+        logger.info(f"Updated {result.modified_count} records to cities: {cities}")
 
         return result.modified_count
     except Exception as e:
-        logger.info(f"Error updating history item_names: {e}")
+        logger.info(f"Error updating history cities: {e}")
         return 0
 
 def get_recent_messages(session_id: str, limit: int = 10):

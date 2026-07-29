@@ -30,22 +30,22 @@ _NODE_NAME_TO_CN: Dict[str, str] = {
     "node_entry": "检查文件",
     "node_pdf_to_md": "PDF转Markdown",
     "node_md_img": "Markdown图片处理",
-    "node_item_name_recognition": "主体名称识别",
+    "node_city_name_recognition": "目的地识别",
     "node_document_split": "文档切分",
     "node_bge_embedding": "向量生成",
     "node_import_milvus": "导入向量库",
     "__end__": "处理完成",
     "END": "处理完成",
     # --- Query 流程节点（kb/query_process/main_graph.py）---
-    "node_item_name_confirm": "确认问题产品",
+    "node_city_name_confirm": "确认目的地",
     "node_answer_output": "生成答案",
     "node_rerank": "重排序",
     "node_rrf": "倒排融合",
     "node_web_search_mcp": "网络搜索",
     "node_search_embedding": "切片搜索",
     "node_search_embedding_hyde": "切片搜索(假设性文档)",
-    "node_multi_search": "多路搜索",
-    "node_join": "多路搜索合并",
+    # "node_multi_search": "多路搜索",
+    # "node_join": "多路搜索合并",
 }
 
 

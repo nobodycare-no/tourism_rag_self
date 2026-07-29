@@ -23,7 +23,7 @@ class NodeSearchEmbeddingHyde(NodeBase):
 
         try:
             hyde_doc = self._step1_create_hyde_doc(rewritten_query)
-            print(hyde_doc)
+            # print(hyde_doc)
 
             res = self._step2_search_embedding_hyde(rewritten_query, hyde_doc, cities)
 
@@ -96,7 +96,7 @@ class NodeSearchEmbeddingHyde(NodeBase):
                 collection_name = collection_name,
                 reqs = reqs,
                 ranker_weights = (0.8, 0.2),
-                output_fields = ["chunk_id", "content", "item_name"],
+                output_fields = ["chunk_id", "content", "city"],
                 limit = 150
             )
 

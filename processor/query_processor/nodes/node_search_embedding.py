@@ -46,7 +46,7 @@ class NodeSearchEmbedding(NodeBase):
                 collection_name = collection_name,
                 reqs = reqs,
                 ranker_weights = (0.8, 0.2),
-                output_fields = ["chunk_id", "content", "item_name"],
+                output_fields = ["chunk_id", "content", "city"],
                 limit = 150
             )
 
@@ -70,4 +70,7 @@ if __name__ == "__main__":
         "rewritten_query": "请问成都有哪些推荐的旅游路线和景点？"
     }
 
-    node.process(init_state)
+    state = node.process(init_state)
+
+    print(state)
+
