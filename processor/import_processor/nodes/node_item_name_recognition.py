@@ -164,7 +164,7 @@ class NodeItemNameRecognition(BaseNode):
                 copy["city"] = city
                 expanded_chunks.append(copy)
         
-        self.logger.info(f"Chunk 复制完成：{len(chunks)}个 → {len(expanded)}个")
+        self.logger.info(f"Chunk 复制完成：{len(chunks)}个 → {len(expanded_chunks)}个")
         return expanded_chunks
 
     def _step5_backup(self, chunks: list[dict[str, Any]], state: ImportGraphState):
@@ -191,6 +191,7 @@ if __name__ == "__main__":
     init_state = {
         "chunks": chunks_main,
         "file_title": "成都交通指南",
+        
         "output_dir": r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\output"
     }
 
