@@ -171,21 +171,11 @@ cython_debug/
 #.idea/
 
 # test stuff
-local_input/
-local_output/
-front_input/
-front_output/
-inputs/
-.codegraph/
-.vscode/
+/.reasonix/
+/inputs/
+/.codegraph/
+/.vscode/
 
 # models
 ai_models/
 
-.reasonix
-
-
-!/.reasonix/
-!/inputs/
-!/.vscode/
-!/.codegraph/
