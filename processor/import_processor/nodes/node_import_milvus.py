@@ -55,6 +55,8 @@ class NodeImportMilvus(BaseNode):
         collection_name = self.config.tourism_chunks_collection
         if not milvus_client.has_collection(collection_name):
             self._create_chunks_collection(collection_name, milvus_client, vector_dimension)
+        else:
+            milvus_client.load_collection(collection_name)
 
         return milvus_client
 
@@ -104,6 +106,7 @@ class NodeImportMilvus(BaseNode):
             schema = _build_schema(),
             index_params = _build_index()
         )
+        client.load_collection(collection_name)
 
     def _step3_clean_old_data(self, client: MilvusClient, chunks_json_data: list[dict[str, Any]]):
         file_title = chunks_json_data[0].get("file_title")
