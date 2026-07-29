@@ -14,9 +14,9 @@ from utils.llm_client import get_llm_client
 from utils.milvus_client import get_milvus_client
 from utils.escape_milvus_string import escape_milvus_string
 
-class NodeItemNameRecognition(BaseNode):
+class NodeCityNameRecognition(BaseNode):
 
-    name = "node_item_name_recognition"
+    name = "node_city_name_recognition"
 
     def process(self, state: ImportGraphState):
         # print(self.name)
@@ -26,7 +26,7 @@ class NodeItemNameRecognition(BaseNode):
         # 每个城市生成向量，写入 city_collection
         for city in cities:
             dense_vector, sparse_vector = self._step2_generate_vectors(city)
-            self._step3_save_to_milvus(state, file_title, city, dense_vector, sparse_vector)
+            self._step3_save_to_milvus(file_title, city, dense_vector, sparse_vector)
 
         self.logger.info(f"--- 识别完成: {', '.join(cities) if cities else '无城市'} ---")
 
@@ -87,7 +87,7 @@ class NodeItemNameRecognition(BaseNode):
 
         return dense_vector, sparse_vector
 
-    def _step3_save_to_milvus(self, state: ImportGraphState, file_title: str, city: str, dense_vector: list[float], sparse_vector: list[float]):
+    def _step3_save_to_milvus(self, file_title: str, city: str, dense_vector: list[float], sparse_vector: list[float]):
         try:
             milvus_client = get_milvus_client()
             if not milvus_client:
@@ -98,8 +98,8 @@ class NodeItemNameRecognition(BaseNode):
             if not milvus_client.has_collection(collection_name):
                 self._create_city_collection(collection_name, milvus_client)
 
-            safe_file_title = escape_milvus_string(file_title)
-            filter_expr = f"file_title == \"{safe_file_title}\""
+            safe_city_name = escape_milvus_string(city)
+            filter_expr = f"city == \"{safe_city_name}\""
             milvus_client.delete(collection_name = collection_name, filter = filter_expr)
 
             data = {"file_title": file_title, "city": city}
@@ -151,17 +151,31 @@ class NodeItemNameRecognition(BaseNode):
         )
 
     def _step4_expand_chunks(self, chunks: list[dict[str, Any]], cities: list[str]):
+        # if not cities:
+        #     for chunk in chunks:
+        #         chunk["city"] = ""
+        #     return chunks
+        #
+        # expanded_chunks = []
+        #
+        # for chunk in chunks:
+        #     for city in cities:
+        #         copy = chunk.copy()
+        #         copy["city"] = city
+        #         expanded_chunks.append(copy)
+
         if not cities:
             for chunk in chunks:
-                chunk["city"] = ""
+                chunk.pop("cities", None)  # ← 清除旧列表
+                chunk["city"] = ""  # ← 写入空字符串
             return chunks
 
         expanded_chunks = []
-
         for chunk in chunks:
             for city in cities:
                 copy = chunk.copy()
-                copy["city"] = city
+                copy.pop("cities", None)  # ← 清除旧列表
+                copy["city"] = city  # ← 写入单个城市
                 expanded_chunks.append(copy)
         
         self.logger.info(f"Chunk 复制完成：{len(chunks)}个 → {len(expanded_chunks)}个")
@@ -179,7 +193,7 @@ class NodeItemNameRecognition(BaseNode):
 if __name__ == "__main__":
 
     setup_logging()
-    node = NodeItemNameRecognition()
+    node = NodeCityNameRecognition()
 
     json_path = r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\output\成都交通指南\成都交通指南_chunks.json"
 
@@ -191,8 +205,8 @@ if __name__ == "__main__":
     init_state = {
         "chunks": chunks_main,
         "file_title": "成都交通指南",
-        
-        "output_dir": r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\output"
+        "output_dir": r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\output",
+        "cities": ["成都", "日本"]
     }
 
     node.process(init_state)

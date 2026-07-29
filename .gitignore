@@ -176,7 +176,8 @@ local_output/
 front_input/
 front_output/
 inputs/
-.codegraph
+.codegraph/
+.vscode/
 
 # models
 ai_models/
@@ -184,3 +185,7 @@ ai_models/
 .reasonix
 
 
+!/.reasonix/
+!/inputs/
+!/.vscode/
+!/.codegraph/

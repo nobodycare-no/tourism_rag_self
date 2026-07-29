@@ -7,8 +7,8 @@ from langchain_core.prompts import ChatPromptTemplate
 
 from processor.import_processor.exceptions import StateFieldError
 from processor.query_processor.base import NodeBase
-from processor.query_processor.prompt.item_name_confirm import ITEM_NAME_EXTRACT_SYSTEM_PROMPT, \
-    ITEM_NAME_EXTRACT_TEMPLATE
+from processor.query_processor.prompt.city_name_confirm import INTENT_EXTRACT_SYSTEM_PROMPT, \
+    INTENT_EXTRACT_TEMPLATE
 from processor.query_processor.state import QueryGraphState
 from processor.query_processor.logger import logger
 from utils.bge_embedding import generate_embeddings
@@ -36,7 +36,7 @@ class NodeItemNameConfirm(NodeBase):
         # 提取信息
         extracted_res = self._step4_extract_info(original_query, history)
         # 保存到state["item_names"], state["rewritten_query"]
-        item_names = extracted_res.get("item_names")
+        cities = extracted_res.get("cities", [])
         rewritten_query = extracted_res.get("rewritten_query", original_query)
 
         # print("item_names为:")
@@ -47,28 +47,28 @@ class NodeItemNameConfirm(NodeBase):
         # print(rewritten_query)
 
         align_result = {}
-        if item_names:
-            query_results = self._step5_vectorize_and_query(item_names)
-            align_result = self._step6_align_item_names(query_results)
+        if cities:
+            query_results = self._step5_vectorize_and_query(cities)
+            align_result = self._step6_align_city_names(query_results)
 
-            # print("query_results为:")
-            # for query_result in query_results:
-            #     print(query_result)
-            #
-            # print("align_result为:")
-            # print(align_result)
+            print("query_results为:")
+            for query_result in query_results:
+                print(query_result)
+
+            print("align_result为:")
+            print(align_result)
         else:
-            logger.info("未提取到商品名，跳过向量检索")
+            logger.info("未提取到地名，跳过向量检索")
 
-        # 存入state["item_names"], state["answer"]
-        item_names, answer = self._step7_check_confirmation(state, align_result, history)
+        # 存入state["cities"], state["answer"]
+        cities, answer = self._step7_check_confirmation(align_result, history)
 
-        self._step8_write_history(state, session_id, rewritten_query, message_id, answer, item_names)
+        self._step8_write_history(state, session_id, rewritten_query, message_id, answer, cities)
 
 
         return {
             "history": history,
-            "item_names": item_names,
+            "cities": cities,
             "rewritten_query": rewritten_query,
             "answer": answer
         }
@@ -86,7 +86,7 @@ class NodeItemNameConfirm(NodeBase):
 
     def _step4_extract_info(self, original_query: str, history: list[dict[str, Any]]):
         class LLMResponse(TypedDict):
-            item_names: list[str]
+            cities: list[str]
             rewritten_query: str
         try:
             llm = get_llm_client(model = "qwen3.7-max").with_structured_output(schema = LLMResponse)
@@ -99,8 +99,8 @@ class NodeItemNameConfirm(NodeBase):
 
             chat_prompt_template = ChatPromptTemplate.from_messages(
                 messages = [
-                    ("system", ITEM_NAME_EXTRACT_SYSTEM_PROMPT),
-                    ("human", ITEM_NAME_EXTRACT_TEMPLATE)
+                    ("system", INTENT_EXTRACT_SYSTEM_PROMPT),
+                    ("human", INTENT_EXTRACT_TEMPLATE)
                 ]
             )
 
@@ -116,18 +116,18 @@ class NodeItemNameConfirm(NodeBase):
             # 把json转为字典
             # extracted_res = json.loads(content)
 
-            if "item_names" not in extracted_res:
-                extracted_res["item_names"] = []
+            if "cities" not in extracted_res:
+                extracted_res["cities"] = []
             if "rewritten_query" not in extracted_res:
                 extracted_res["rewritten_query"] = original_query
 
-            extracted_res["item_names"] = [self._name_filter(name) for name in extracted_res["item_names"]]
+            extracted_res["cities"] = [self._name_filter(name) for name in extracted_res["cities"]]
 
             return extracted_res
 
         except Exception as e:
             logger.error(f"大模型调用异常: {e}")
-            return {"item_names": [], "rewritten_query": original_query}
+            return {"city_names": [], "rewritten_query": original_query}
 
     @staticmethod
     def _name_filter(name: str):
@@ -135,16 +135,16 @@ class NodeItemNameConfirm(NodeBase):
 
         return filter_name
 
-    def _step5_vectorize_and_query(self, item_names: list[str]):
+    def _step5_vectorize_and_query(self, cities: list[str]):
         query_results = []
 
         # query_results = [
         #                     {
-        #                         "extracted_name": "提取的原始商品名",  # 如"苹果15"
-        #                         "matches": [                          # 该商品名的TopN匹配结果，无则空列表
+        #                         "extracted_name": "大模型提取的原始地名",
+        #                         "matches": [
         #                             {
-        #                                 "item_name": "数据库中的商品名",  # Milvus中存储的标准化商品名
-        #                                 "score": 0.98                  # 混合搜索的相似度评分（0-1，越高越相似）
+        #                                 "milvus_city_name": "数据库中的商品名",
+        #                                 "score": 0.98
         #                             },
         #                             ...
         #                         ]
@@ -158,11 +158,11 @@ class NodeItemNameConfirm(NodeBase):
             logger.error("连接milvus失败")
             return query_results
 
-        collection_name = self.config.item_name_collection
+        collection_name = self.config.tourism_cities_collection
 
-        embeddings = generate_embeddings(item_names)
+        embeddings = generate_embeddings(cities)
 
-        for i, item_name in enumerate(item_names):
+        for i, city_name in enumerate(cities):
             try:
                 dense_vector = embeddings["dense"][i]
                 sparse_vector = embeddings["sparse"][i]
@@ -180,7 +180,7 @@ class NodeItemNameConfirm(NodeBase):
                     norm_score = True,
                     limit = 5,
                     reqs = reqs,
-                    output_fields = ["item_name"]
+                    output_fields = ["city"]
                 )
 
                 # search_res = [
@@ -189,21 +189,21 @@ class NodeItemNameConfirm(NodeBase):
                 #             "id": 452954279344999999,          # Milvus 主键
                 #             "distance": 0.98,                  # 加权融合后的最终得分（0~1）
                 #             "entity": {
-                #                 "item_name": "HAK180烫金机"    # output_fields 指定的字段
+                #                 "city": "成都"    # output_fields 指定的字段
                 #             }
                 #         },
                 #         {
                 #             "id": 452954279344999998,
                 #             "distance": 0.95,
                 #             "entity": {
-                #                 "item_name": "HAK181烫金机"
+                #                 "city": "日本"
                 #             }
                 #         },
                 #         {
                 #             "id": 452954279344999997,
                 #             "distance": 0.82,
                 #             "entity": {
-                #                 "item_name": "HAK180A烫金机"
+                #                 "city": "三亚"
                 #             }
                 #         },
                 #         ...
@@ -216,26 +216,26 @@ class NodeItemNameConfirm(NodeBase):
                     for hit in search_res[0]:
                         matches.append(
                             {
-                                "milvus_item_name": hit.get("entity", {}).get("item_name"),
+                                "milvus_city_name": hit.get("entity", {}).get("city"),
                                 "score": hit.get("distance")
                             }
                         )
 
                 query_results.append({
-                    "extracted_name": item_name,
+                    "extracted_name": city_name,
                     "matches": matches
                 })
 
             except Exception as e:
-                logger.error(f"查询商品名{item_names[i]}时出错: {e}")
+                logger.error(f"查询商品名{cities[i]}时出错: {e}")
 
         return query_results
 
-    def _step6_align_item_names(self, query_results: list[dict[str, Any]]):
-        # 大于0.85分的商品名列表
-        confirmed_item_names: list[str] = []
+    def _step6_align_city_names(self, query_results: list[dict[str, Any]]):
+        # 大于0.85分的地名列表
+        confirmed_city_names: list[str] = []
 
-        # 大于0.6小于0.85的商品名列表
+        # 大于0.6小于0.85的地名列表
         options: list[str] = []
 
         for res in query_results:
@@ -245,30 +245,30 @@ class NodeItemNameConfirm(NodeBase):
             if not matches:
                 continue
 
-            high = [m.get("milvus_item_name") for m in matches if m.get("score", 0) > 0.85]
+            high = [m.get("milvus_city_name") for m in matches if m.get("score", 0) > 0.85]
 
-            mid = [m.get("milvus_item_name") for m in matches if 0.6 <= m.get("score", 0) < 0.85]
+            mid = [m.get("milvus_city_name") for m in matches if 0.6 <= m.get("score", 0) < 0.85]
 
             if high:
-                confirmed_item_names.extend(high)
+                confirmed_city_names.extend(high)
                 continue
 
             if mid:
                 options.extend(mid[:3])
 
         align_result = {
-            "confirmed_item_names": confirmed_item_names,
+            "confirmed_city_names": confirmed_city_names,
             "options": options
         }
 
         return align_result
 
-    def _step7_check_confirmation(self, state: QueryGraphState, align_result: dict[str, list], history: list[dict]):
-        confirmed = align_result.get("confirmed_item_names", [])
+    def _step7_check_confirmation(self, align_result: dict[str, list], history: list[dict]):
+        confirmed = align_result.get("confirmed_city_names", [])
 
         options = align_result.get("options", [])
 
-        item_names = []
+        cities = []
 
         answer = ''
 
@@ -276,7 +276,7 @@ class NodeItemNameConfirm(NodeBase):
             # 批量获取未关联商品名的消息id
             ids_to_update = []
             for msg in history:
-                if not msg.get("item_names"):
+                if not msg.get("city_names"):
                     mid = msg.get("_id")
                     if mid:
                         ids_to_update.append(str(mid))
@@ -285,23 +285,23 @@ class NodeItemNameConfirm(NodeBase):
             if ids_to_update:
                 update_message_item_names(ids_to_update, confirmed)
 
-            item_names = confirmed
-            return item_names, answer
+            cities = confirmed
+            return cities, answer
 
         if options:
             option_str = "、".join(options)
-            answer = f"您是想问以下哪个产品: {option_str}? 请明确一下型号"
+            answer = f"您是想问以下哪个地方: {option_str}? 请明确一下地名"
 
-        return item_names, answer
+        return cities, answer
 
-    def _step8_write_history(self, state: QueryGraphState, session_id: str, rewritten_query: str, message_id: str, answer: str, item_names: list[str]):
+    def _step8_write_history(self, state: QueryGraphState, session_id: str, rewritten_query: str, message_id: str, answer: str, cities: list[str]):
         if answer:
             save_chat_message(
                 session_id = session_id,
                 role = "assistant",
                 text = answer,
                 rewritten_query = "",
-                item_names = item_names
+                cities = cities
             )
 
         save_chat_message(
@@ -309,7 +309,7 @@ class NodeItemNameConfirm(NodeBase):
             role = "user",
             text = state["original_query"],
             rewritten_query = rewritten_query,
-            item_names = item_names,
+            cities = cities,
             message_id = message_id
         )
 
@@ -318,7 +318,7 @@ if __name__ == "__main__":
 
     # 初始化图状态
     init_state = {
-        "original_query": "联想LJ2268系列激光打印机是个什么玩意？",
+        "original_query": "成都啷个玩嘞？",
         "session_id": "test_session"
     }
 

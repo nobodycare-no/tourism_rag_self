@@ -52,7 +52,7 @@ class NodeImportMilvus(BaseNode):
             self.logger.error("Milvus 连接失败")
             raise MilvusError("Milvus 连接失败")
 
-        collection_name = self.config.chunks_collection
+        collection_name = self.config.tourism_chunks_collection
         if not milvus_client.has_collection(collection_name):
             self._create_chunks_collection(collection_name, milvus_client, vector_dimension)
 
@@ -68,7 +68,8 @@ class NodeImportMilvus(BaseNode):
                       .add_field(field_name = "parent_title", datatype = DataType.VARCHAR, max_length = 65535)
                       .add_field(field_name = "part", datatype = DataType.INT8)
                       .add_field(field_name = "file_title", datatype = DataType.VARCHAR, max_length = 65535)
-                      .add_field(field_name = "item_name", datatype = DataType.VARCHAR, max_length = 65535)
+                      .add_field(field_name = "city", datatype = DataType.VARCHAR, max_length = 65535)
+                      # .add_field(field_name = "item_name", datatype = DataType.VARCHAR, max_length = 65535)
                       .add_field(field_name = "sparse_vector", datatype = DataType.SPARSE_FLOAT_VECTOR)
                       .add_field(field_name = "dense_vector", datatype = DataType.FLOAT_VECTOR, dim = vector_dimension))
 
@@ -110,7 +111,7 @@ class NodeImportMilvus(BaseNode):
         try:
             file_title = escape_milvus_string(file_title)
             client.delete(
-                collection_name = self.config.chunks_collection,
+                collection_name = self.config.tourism_chunks_collection,
                 filter = f"file_title=='{file_title}'"
             )
         except Exception as e:
@@ -129,7 +130,7 @@ class NodeImportMilvus(BaseNode):
             data_to_insert.append(item_copy)
 
         insert_result = client.insert(
-            collection_name = self.config.chunks_collection,
+            collection_name = self.config.tourism_chunks_collection,
             data = data_to_insert
         )
 
@@ -166,7 +167,7 @@ if __name__ == "__main__":
 
     node = NodeImportMilvus()
 
-    json_path = r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs\W585\W585_chunks_embeddings.json"
+    json_path = r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\output\成都交通指南\成都交通指南_chunks_embeddings.json"
 
     with open(json_path, "r", encoding="utf-8") as f:
         chunks_json = f.read()
@@ -174,7 +175,9 @@ if __name__ == "__main__":
     chunks_embeddings = json.loads(chunks_json)
 
     init_state = {
-        "chunks": chunks_embeddings
+        "chunks": chunks_embeddings,
+        "file_title": "成都交通指南",
+        "output_dir": r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\output"
     }
 
     res = node.process(init_state)

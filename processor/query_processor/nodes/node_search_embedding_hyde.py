@@ -19,13 +19,13 @@ class NodeSearchEmbeddingHyde(NodeBase):
     def process(self, state: QueryGraphState):
 
         rewritten_query = state.get("rewritten_query")
-        item_names = state.get("item_names")
+        cities = state.get("cities", [])
 
         try:
             hyde_doc = self._step1_create_hyde_doc(rewritten_query)
             print(hyde_doc)
 
-            res = self._step2_search_embedding_hyde(rewritten_query, hyde_doc, item_names)
+            res = self._step2_search_embedding_hyde(rewritten_query, hyde_doc, cities)
 
             return {
                 "hyde_embedding_chunks": res,
@@ -38,7 +38,6 @@ class NodeSearchEmbeddingHyde(NodeBase):
                 "hyde_embedding_chunks": [],
                 "hyde_doc": ""
             }
-
 
     def _step1_create_hyde_doc(self, rewritten_query: str):
         logger.info("开始生成假设性文档...")
@@ -65,7 +64,7 @@ class NodeSearchEmbeddingHyde(NodeBase):
             raise e
 
 
-    def _step2_search_embedding_hyde(self, rewritten_query: str, hyde_doc: str, item_names: list):
+    def _step2_search_embedding_hyde(self, rewritten_query: str, hyde_doc: str, cities: list):
         try:
             combined_text = rewritten_query + " " + hyde_doc
 
@@ -73,20 +72,20 @@ class NodeSearchEmbeddingHyde(NodeBase):
             dense_vector = embeddings["dense"][0]
             sparse_vector = embeddings["sparse"][0]
 
-            collection_name = self.config.chunks_collection
+            collection_name = self.config.tourism_chunks_collection
 
             expr = None
-            if item_names:
-                expr = f"item_name in {item_names}"
+            if cities:
+                expr = f"city in {cities}"
                 logger.info(f"过滤条件: {expr}")
             else:
-                logger.info("未指定商品名过滤，将全库检索")
+                logger.info("未指定地名，将全库检索")
 
             reqs = create_hybrid_search_requests(
                 dense_vector = dense_vector,
                 sparse_vector = sparse_vector,
                 expr = expr,
-                limit = 10
+                limit = 100
             )
 
             logger.info("开始执行milvus混合检索")
@@ -97,8 +96,12 @@ class NodeSearchEmbeddingHyde(NodeBase):
                 collection_name = collection_name,
                 reqs = reqs,
                 ranker_weights = (0.8, 0.2),
-                output_fields = ["chunk_id", "content", "item_name"]
+                output_fields = ["chunk_id", "content", "item_name"],
+                limit = 150
             )
+
+            if res and res[0]:
+                logger.info(f" {cities} 检索到 {len(res[0])} 条结果")
 
             return res[0] if res else []
 
@@ -108,8 +111,8 @@ class NodeSearchEmbeddingHyde(NodeBase):
 
 if __name__ == "__main__":
     init_state = {
-        "rewritten_query": "关于brother HAK180烫金机，如何调节转印温度？",
-        "item_names": ["BrotherHAK180扫描仪", "联想LJ2268系列激光打印机"]
+        "rewritten_query": "请问成都有哪些推荐的旅游路线和景点？",
+        "cities": ["成都", "乌镇"]
     }
 
     node = NodeSearchEmbeddingHyde()

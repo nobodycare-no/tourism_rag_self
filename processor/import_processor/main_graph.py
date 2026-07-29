@@ -5,7 +5,7 @@ from processor.import_processor.nodes.node_bge_embedding import NodeBGEEmbedding
 from processor.import_processor.nodes.node_document_split import NodeDocumentSplit
 from processor.import_processor.nodes.node_entry import NodeEntry
 from processor.import_processor.nodes.node_import_milvus import NodeImportMilvus
-from processor.import_processor.nodes.node_item_name_recognition import NodeItemNameRecognition
+from processor.import_processor.nodes.node_city_name_recognition import NodeCityNameRecognition
 from processor.import_processor.nodes.node_md_img import NodeMDImg
 from processor.import_processor.nodes.node_pdf_to_md import NodePDFToMD
 from processor.import_processor.state import ImportGraphState
@@ -39,7 +39,7 @@ class KBImportWorkflow:
         builder.add_node(NodePDFToMD())
         builder.add_node(NodeMDImg())
         builder.add_node(NodeDocumentSplit())
-        builder.add_node(NodeItemNameRecognition())
+        builder.add_node(NodeCityNameRecognition())
         builder.add_node(NodeBGEEmbedding())
         builder.add_node(NodeImportMilvus())
 
@@ -56,8 +56,8 @@ class KBImportWorkflow:
         )
         builder.add_edge("NodePDFToMD", "NodeMDImg")
         builder.add_edge("NodeMDImg", "NodeDocumentSplit")
-        builder.add_edge("NodeDocumentSplit", "NodeItemNameRecognition")
-        builder.add_edge("NodeItemNameRecognition", "NodeBGEEmbedding")
+        builder.add_edge("NodeDocumentSplit", "NodeCityNameRecognition")
+        builder.add_edge("NodeCityNameRecognition", "NodeBGEEmbedding")
         builder.add_edge("NodeBGEEmbedding", "NodeImportMilvus")
 
         graph = builder.compile()
@@ -70,37 +70,34 @@ class KBImportWorkflow:
         else:
             return self.graph.invoke(state)
 
-# if __name__ == "__main__":
-#
-#     setup_logging()
-#     graph = KBImportWorkflow()
-#
-#     # init_state = {"is_md_read_enabled": False, "is_pdf_read_enabled": True}
-#     #
-#     # response1 = graph.run(state = init_state, stream = True)
-#     #
-#     # for event in response1:
-#     #     print(event)
-#
-#     # response2 =  graph.run(init_state)
-#     #
-#     # print(response2)
-#
-#
-#
-#
-#     # init_state_pdf = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\LJ2268系列用户手册.pdf",
-#     #               "input_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs",
-#     #               "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"}
-#     #
-#     # graph.run(init_state_pdf)
-#
-#
-#
-#     init_state_md = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\Aolynk CB304n Cable网桥 用户手册-5W100-整本手册.pdf",
-#                   "input_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs",
-#                   "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"}
-#
-#     graph.run(init_state_md)
+if __name__ == "__main__":
+
+    setup_logging()
+    graph = KBImportWorkflow()
+
+    # init_state = {"is_md_read_enabled": False, "is_pdf_read_enabled": True}
+    #
+    # response1 = graph.run(state = init_state, stream = True)
+    #
+    # for event in response1:
+    #     print(event)
+
+    # response2 =  graph.run(init_state)
+    #
+    # print(response2)
+
+    # init_state_pdf = {"import_file_path": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs\LJ2268系列用户手册.pdf",
+    #               "input_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\inputs",
+    #               "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"}
+    #
+    # graph.run(init_state_pdf)
+
+
+
+    init_state_md = {"import_file_path": r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\input\杭州住宿推荐.md",
+                  "input_dir": r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\input",
+                  "output_dir": r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\output"}
+
+    graph.run(init_state_md)
 
 

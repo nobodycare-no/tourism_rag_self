@@ -16,26 +16,26 @@ class NodeSearchEmbedding(NodeBase):
 
         try:
             rewritten_query = state.get("rewritten_query")
-            item_names = state.get("item_names")
+            cities = state.get("cities", [])
 
             embeddings = generate_embeddings([rewritten_query])
             dense_vector = embeddings["dense"][0]
             sparse_vector = embeddings["sparse"][0]
 
-            collection_name = self.config.chunks_collection
+            collection_name = self.config.tourism_chunks_collection
 
             expr = None
-            if item_names:
-                expr = f"item_name in {item_names}"
+            if cities:
+                expr = f"city in {cities}"
                 logger.info(f"过滤条件: {expr}")
             else:
-                logger.info("未指定商品名过滤，将全库检索")
+                logger.info("未指定城市，将全库检索")
 
             reqs = create_hybrid_search_requests(
                 dense_vector = dense_vector,
                 sparse_vector = sparse_vector,
                 expr = expr,
-                limit = 10
+                limit = 100
             )
 
             logger.info("开始执行Milvus混合检索...")
@@ -46,8 +46,13 @@ class NodeSearchEmbedding(NodeBase):
                 collection_name = collection_name,
                 reqs = reqs,
                 ranker_weights = (0.8, 0.2),
-                output_fields = ["chunk_id", "content", "item_name"]
+                output_fields = ["chunk_id", "content", "item_name"],
+                limit = 150
             )
+
+            if res and res[0]:
+                logger.info(f" {cities} 检索到 {len(res[0])} 条结果")
+                # print(res[0])
 
             # print(res[0])
 
@@ -61,8 +66,8 @@ class NodeSearchEmbedding(NodeBase):
 if __name__ == "__main__":
     node = NodeSearchEmbedding()
     init_state = {
-        "item_names": ["联想LJ2268系列激光打印机", "BrotherHAK180扫描仪"],
-        "rewritten_query": "请问LJ2268是什么产品？"
+        "cities": ["成都", "乌镇"],
+        "rewritten_query": "请问成都有哪些推荐的旅游路线和景点？"
     }
 
     node.process(init_state)

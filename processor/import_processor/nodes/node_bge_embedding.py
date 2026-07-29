@@ -43,9 +43,10 @@ class NodeBGEEmbedding(BaseNode):
             input_texts= []
 
             for doc in batch_texts:
-                item_name = doc["item_name"]
-                content = doc["content"]
-                input_texts.append(f"{item_name}\n{content}" if item_name else content)
+                city = doc.get("city", "")
+
+                content = doc.get("content", "")
+                input_texts.append(f"{city}\n{content}" if city else content)
 
             docs_embeddings = generate_embeddings(input_texts)
 
@@ -80,7 +81,7 @@ class NodeBGEEmbedding(BaseNode):
 if __name__ == "__main__":
     setup_logging()
 
-    json_path = r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs\W585\W585_chunks_item_name.json"
+    json_path = r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\output\成都交通指南\成都交通指南_chunks_expanded.json"
 
     with open(json_path, "r", encoding="utf-8") as f:
         chunks_json = f.read()
@@ -89,8 +90,8 @@ if __name__ == "__main__":
 
     init_state = {
         "chunks": chunks_main,
-        "file_title": "W585",
-        "output_dir": r"D:\260525\phase4_git\knowledge_base\processor\import_processor\outputs"
+        "file_title": "成都交通指南",
+        "output_dir": r"D:\260525\phase5_prac\project\tourism_rag_self\processor\import_processor\output"
     }
 
     node = NodeBGEEmbedding()

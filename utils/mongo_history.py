@@ -60,7 +60,7 @@ def save_chat_message(
         role: str,
         text: str,
         rewritten_query: str = "",
-        item_names: list[str] = None,
+        cities: list[str] = None,
         image_urls: list[str] = None,
         message_id: str = None
 ):
@@ -71,7 +71,7 @@ def save_chat_message(
         "role": role,
         "text": text,
         "rewritten_query": rewritten_query,
-        "item_names": item_names,
+        "cities": cities,
         "image_urls": image_urls,
         "ts": ts
     }
