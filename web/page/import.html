@@ -41,7 +41,7 @@
 <script>
 const {createApp,ref,reactive,computed}=Vue;
 createApp({setup(){
-  const API='http://127.0.0.1:8000', files=ref([]), isDragging=ref(false), statusText={uploading:'上传中',processing:'处理中',completed:'已完成',failed:'失败'};
+  const API=window.location.origin, files=ref([]), isDragging=ref(false), statusText={uploading:'上传中',processing:'处理中',completed:'已完成',failed:'失败'};
   const completedCount=computed(()=>files.value.filter(f=>f.status==='completed').length), failedCount=computed(()=>files.value.filter(f=>f.status==='failed').length), processingCount=computed(()=>files.value.filter(f=>['uploading','processing'].includes(f.status)).length);
   const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   function makeFile(raw){const ext=(raw.name.split('.').pop()||'file').toLowerCase();return {id:crypto.randomUUID(),raw,name:raw.name,ext,size:(raw.size/1024).toFixed(1)+' KB',status:'uploading',progress:4,currentStage:'等待上传',done:[],running:[],logs:[],totalSteps:8,taskId:null};}

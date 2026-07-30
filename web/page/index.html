@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅游智库</title>
+  <style>
+    :root{--bg:#f4f6f8;--panel:#fff;--ink:#17212b;--muted:#71808d;--line:#e3e8ed;--accent:#1677ff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 Inter,"Microsoft YaHei",sans-serif}
+    .shell{width:min(1200px,calc(100% - 28px));height:calc(100vh - 28px);margin:14px auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px #17212b12}
+    header{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--line)}.logo{width:36px;height:36px;border-radius:8px;background:#eaf2ff;color:var(--accent);display:grid;place-items:center;font-weight:800}.brand strong{display:block;font-size:16px}.brand span{display:block;color:var(--muted);font-size:12px}
+    nav{margin-left:auto;display:flex;gap:6px}button{font:inherit;border:0;cursor:pointer;color:var(--muted);background:#f3f5f7;padding:7px 12px;border-radius:6px}button.active{background:#eaf2ff;color:var(--accent);font-weight:600}
+    main{flex:1;min-height:0}iframe{display:block;width:100%;height:100%;border:0}
+    @media(max-width:640px){.shell{width:100%;height:100vh;margin:0;border-radius:0}.brand span{display:none}header{padding:11px 12px}button{padding:7px 9px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="logo">旅</div>
+      <div class="brand"><strong>旅游智库</strong><span>知识导入与智能问答</span></div>
+      <nav aria-label="功能切换">
+        <button id="import-tab" class="active" type="button">知识导入</button>
+        <button id="chat-tab" type="button">检索问答</button>
+      </nav>
+    </header>
+    <main><iframe id="workspace" src="/import.html" title="旅游智库工作区"></iframe></main>
+  </div>
+  <script>
+    const frame=document.getElementById('workspace');
+    const tabs={import:document.getElementById('import-tab'),chat:document.getElementById('chat-tab')};
+    function openPage(name){frame.src=name==='chat'?'/chat.html':'/import.html';Object.entries(tabs).forEach(([key,button])=>button.classList.toggle('active',key===name));history.replaceState(null,'',name==='chat'?'#chat':'#import')}
+    tabs.import.addEventListener('click',()=>openPage('import'));tabs.chat.addEventListener('click',()=>openPage('chat'));if(location.hash==='#chat')openPage('chat');
+  </script>
+</body>
+</html>

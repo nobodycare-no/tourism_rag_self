@@ -17,8 +17,10 @@
 ## 系统结构
 
 ```text
-web/api/import_service.py       导入 API，默认端口 8000
-web/api/query_service.py        检索 API，默认端口 8001
+web/api/main_service.py          统一服务入口，默认端口 8001
+web/api/import_service.py        导入 API 路由
+web/api/query_service.py         检索 API 路由
+web/page/index.html              统一工作台入口
 web/page/import.html             资料导入页面
 web/page/chat.html               检索问答页面
 
@@ -71,23 +73,22 @@ BGE_DEVICE=cuda:0
 
 ## 启动服务
 
-在项目根目录执行：
+推荐只启动统一服务：
 
 ```bash
-python -m web.api.import_service
-python -m web.api.query_service
+python -m web.api.main_service
 ```
 
-两个服务需要分别运行。启动后访问：
+启动后访问统一工作台：
 
-- 导入页面：`http://127.0.0.1:8000/import.html`
-- 检索页面：`http://127.0.0.1:8001/chat.html`
+- 工作台：`http://127.0.0.1:8001/`
+
+工作台内可以切换知识导入和检索问答。原来的页面地址仍然保留，可直接访问 `/import.html` 或 `/chat.html`。
 
 也可以直接使用 Uvicorn：
 
 ```bash
-uvicorn web.api.import_service:app --host 127.0.0.1 --port 8000
-uvicorn web.api.query_service:app --host 127.0.0.1 --port 8001
+uvicorn web.api.main_service:app --host 127.0.0.1 --port 8001
 ```
 
 ## API
@@ -169,7 +170,15 @@ uvicorn web.api.query_service:app --host 127.0.0.1 --port 8001
 
 ### 页面没有实时显示进度
 
-确认导入服务和检索服务均已启动，并检查浏览器是否能访问对应端口。检索页面使用 SSE，代理服务器需要允许长连接并关闭响应缓冲。
+确认统一服务已启动，并检查浏览器是否能访问 `http://127.0.0.1:8001/`。检索页面使用 SSE，代理服务器需要允许长连接并关闭响应缓冲。
+
+统一服务启动后，导入和检索共用同一个端口，不需要分别启动两个 API 服务。若在 Windows 下需要停止本地服务，可以根据实际进程号执行：
+
+```powershell
+Stop-Process -Id <进程号> -Force
+```
+
+统一入口已验证以下页面和接口可正常访问：`/`、`/import.html`、`/chat.html`、`/health`。原有导入、检索接口路径保持不变。
 
 ## 开发检查
 
