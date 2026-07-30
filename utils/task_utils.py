@@ -184,3 +184,11 @@ def clear_task(task_id: str):
     _tasks_done_list.pop(task_id, None)
     _tasks_status.pop(task_id, None)
     _tasks_result.pop(task_id, None)
+
+
+def reset_task(task_id: str) -> None:
+    """Start a fresh progress timeline while keeping the task id."""
+    _tasks_running_list[task_id] = []
+    _tasks_done_list[task_id] = []
+    _tasks_status[task_id] = TASK_STATUS_PENDING
+    _tasks_result[task_id] = {}

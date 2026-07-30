@@ -1,4 +1,6 @@
 import json
+import time
+from threading import Lock
 
 from pathlib import Path
 from typing import Any
@@ -14,6 +16,12 @@ from utils.bge_embedding import generate_embeddings
 from utils.llm_client import get_llm_client
 from utils.milvus_client import get_milvus_client
 from utils.escape_milvus_string import escape_milvus_string
+from utils.city_identity import normalize_city
+
+
+_city_collection_prepare_lock = Lock()
+_city_index_ready_timeout = 60
+_city_index_retry_interval = 1
 
 
 class NodeCityNameRecognition(BaseNode):
@@ -26,6 +34,7 @@ class NodeCityNameRecognition(BaseNode):
         file_title, chunks, cities = self._step1_get_inputs(state)
 
         # 每个城市生成向量，写入 city_collection
+        cities = list(dict.fromkeys(normalize_city(city) for city in cities if normalize_city(city)))
         for city in cities:
             dense_vector, sparse_vector = self._step2_generate_vectors(city)
             self._step3_save_to_milvus(file_title, city, dense_vector, sparse_vector)
@@ -36,8 +45,6 @@ class NodeCityNameRecognition(BaseNode):
         expanded_chunks = self._step4_expand_chunks(chunks, cities)
 
         self._step5_backup(expanded_chunks, state)
-
-        self._deduplicate_cities()
 
         # context = self._step2_build_context(chunks)
 
@@ -98,29 +105,88 @@ class NodeCityNameRecognition(BaseNode):
                 self.logger.warning("无法获取 Milvus 客户端，跳过城市向量保存")
                 return
 
-            collection_name = self.config.tourism_cities_collection
-            if not milvus_client.has_collection(collection_name):
-                self._create_city_collection(collection_name, milvus_client)
-            else:
-                milvus_client.load_collection(collection_name)
+            collection_name = self.config.city_collection_name
+            with _city_collection_prepare_lock:
+                collection_created = not milvus_client.has_collection(collection_name)
+                if collection_created:
+                    self._create_city_collection(collection_name, milvus_client)
+                else:
+                    self._ensure_city_indexes(milvus_client, collection_name)
 
-            data = {"city": city}
+                self._load_city_collection_when_ready(milvus_client, collection_name)
+
+            data = {"city": normalize_city(city)}
             if dense_vector is not None:
                 data["dense_vector"] = dense_vector
             if sparse_vector is not None:
                 data["sparse_vector"] = sparse_vector
 
-            milvus_client.insert(collection_name=collection_name, data=[data])
+            milvus_client.upsert(collection_name=collection_name, data=[data])
             self.logger.info(f"城市 [{city}] 向量已保存")
 
         except Exception as e:
             self.logger.warning(f"城市向量保存失败 [{city}]: {str(e)}", exc_info=True)
 
+    def _load_city_collection_when_ready(self, client: MilvusClient, collection_name: str):
+        deadline = time.monotonic() + _city_index_ready_timeout
+
+        while True:
+            try:
+                client.load_collection(collection_name)
+                return
+            except Exception as exc:
+                error_text = str(exc).lower()
+                is_index_not_ready = (
+                    "there is no vector index" in error_text
+                    or "index not found" in error_text
+                    or "code=700" in error_text
+                )
+                if not is_index_not_ready or time.monotonic() >= deadline:
+                    raise
+
+                self.logger.info(
+                    "Milvus city collection [%s] index is not ready yet; retrying",
+                    collection_name,
+                )
+                time.sleep(_city_index_retry_interval)
+
+    def _ensure_city_indexes(self, client: MilvusClient, collection_name: str):
+        existing_indexes = set(client.list_indexes(collection_name))
+        index_params = client.prepare_index_params()
+
+        if "dense_vector_index" not in existing_indexes:
+            index_params.add_index(
+                field_name="dense_vector",
+                index_name="dense_vector_index",
+                index_type="IVF_FLAT",
+                metric_type="COSINE",
+                params={"nlist": 128},
+            )
+
+        if "sparse_vector_index" not in existing_indexes:
+            index_params.add_index(
+                field_name="sparse_vector",
+                index_name="sparse_vector_index",
+                index_type="SPARSE_INVERTED_INDEX",
+                metric_type="IP",
+                params={
+                    "inverted_index_algo": "DAAT_MAXSCORE",
+                    "normalize": True,
+                    "quantization": "none",
+                },
+            )
+
+        if len(index_params) > 0:
+            self.logger.info(
+                "Creating missing indexes for city collection [%s]",
+                collection_name,
+            )
+            client.create_index(collection_name, index_params)
+
     def _create_city_collection(self, collection_name: str, milvus_client: MilvusClient):
         def _build_schema():
-            schema = (milvus_client.create_schema(auto_id=True, enable_dynamic_field=True)
-                      .add_field(field_name="pk", datatype=DataType.INT64, is_primary=True)
-                      .add_field(field_name="city", datatype=DataType.VARCHAR, max_length=65535)
+            schema = (milvus_client.create_schema(auto_id=False, enable_dynamic_field=True)
+                      .add_field(field_name="city", datatype=DataType.VARCHAR, max_length=65535, is_primary=True)
                       .add_field(field_name="dense_vector", datatype=DataType.FLOAT_VECTOR, dim=1024)
                       .add_field(field_name="sparse_vector", datatype=DataType.SPARSE_FLOAT_VECTOR))
             return schema
@@ -149,7 +215,6 @@ class NodeCityNameRecognition(BaseNode):
             schema=_build_schema(),
             index_params=_build_index()
         )
-        milvus_client.load_collection(collection_name)
 
     def _step4_expand_chunks(self, chunks: list[dict[str, Any]], cities: list[str]):
         # if not cities:
@@ -190,49 +255,6 @@ class NodeCityNameRecognition(BaseNode):
             self.logger.info(f"chunk_expanded 结果备份成功: {backup_path}")
         except Exception as e:
             self.logger.error(f"chunk_expanded 结果备份失败: {str(e)}", exc_info=False)
-
-    def _deduplicate_cities(self):
-        """删除 tourism_cities 中 city 字段重复的记录，保留主键最小的一条"""
-        try:
-            milvus_client = get_milvus_client()
-            if not milvus_client:
-                return
-
-            collection_name = self.config.tourism_cities_collection
-            milvus_client.load_collection(collection_name)
-
-            all_records = milvus_client.query(
-                collection_name=collection_name,
-                filter="",
-                output_fields=["pk", "city"],
-                limit=10000
-            )
-            if not all_records or len(all_records) <= 1:
-                return
-
-            seen = {}
-            to_delete = []
-            for r in all_records:
-                city = r["city"]
-                pk = r["pk"]
-                if city in seen:
-                    if pk < seen[city]:
-                        to_delete.append(seen[city])
-                        seen[city] = pk
-                    else:
-                        to_delete.append(pk)
-                else:
-                    seen[city] = pk
-
-            if to_delete:
-                pk_list = ", ".join(str(pk) for pk in to_delete)
-                milvus_client.delete(
-                    collection_name=collection_name,
-                    filter=f"pk in [{pk_list}]"
-                )
-                self.logger.info(f"城市去重完成，删除了 {len(to_delete)} 条重复记录")
-        except Exception as e:
-            self.logger.warning(f"城市去重失败: {e}")
 
 if __name__ == "__main__":
 

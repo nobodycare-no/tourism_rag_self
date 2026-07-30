@@ -1,4 +1,6 @@
 import json
+import time
+from threading import Lock
 from typing import Any
 
 from pymilvus import MilvusClient, DataType
@@ -8,6 +10,11 @@ from processor.import_processor.exceptions import StateFieldError, MilvusError
 from processor.import_processor.state import ImportGraphState
 from utils.escape_milvus_string import escape_milvus_string
 from utils.milvus_client import get_milvus_client
+
+
+_collection_prepare_lock = Lock()
+_index_ready_timeout = 60
+_index_retry_interval = 1
 
 
 class NodeImportMilvus(BaseNode):
@@ -53,12 +60,37 @@ class NodeImportMilvus(BaseNode):
             raise MilvusError("Milvus 连接失败")
 
         collection_name = self.config.tourism_chunks_collection
-        if not milvus_client.has_collection(collection_name):
-            self._create_chunks_collection(collection_name, milvus_client, vector_dimension)
-        else:
-            milvus_client.load_collection(collection_name)
+        with _collection_prepare_lock:
+            if not milvus_client.has_collection(collection_name):
+                self._create_chunks_collection(collection_name, milvus_client, vector_dimension)
+
+            # Index creation is asynchronous in Milvus. A different import
+            # task can observe the collection before its indexes are usable.
+            self._load_collection_when_ready(milvus_client, collection_name)
 
         return milvus_client
+
+    def _load_collection_when_ready(self, client: MilvusClient, collection_name: str):
+        deadline = time.monotonic() + _index_ready_timeout
+
+        while True:
+            try:
+                client.load_collection(collection_name)
+                return
+            except Exception as exc:
+                error_text = str(exc).lower()
+                is_index_not_ready = (
+                    "index not found" in error_text
+                    or "code=700" in error_text
+                )
+                if not is_index_not_ready or time.monotonic() >= deadline:
+                    raise
+
+                self.logger.info(
+                    "Milvus collection [%s] index is not ready yet; retrying",
+                    collection_name,
+                )
+                time.sleep(_index_retry_interval)
 
 
     def _create_chunks_collection(self, collection_name: str, client: MilvusClient, vector_dimension: int):
@@ -106,7 +138,6 @@ class NodeImportMilvus(BaseNode):
             schema = _build_schema(),
             index_params = _build_index()
         )
-        client.load_collection(collection_name)
 
     def _step3_clean_old_data(self, client: MilvusClient, chunks_json_data: list[dict[str, Any]]):
         file_title = chunks_json_data[0].get("file_title")

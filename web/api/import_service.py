@@ -17,7 +17,7 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, BackgroundTasks, UploadFile, File
 from starlette.middleware.cors import CORSMiddleware
 
-from query_processor.logger import logger
+from processor.query_processor.logger import logger
 from utils.minio_client import get_minio_client
 from utils.task_utils import add_running_task, add_done_task, update_task_status, get_task_status, get_done_task_list, \
     get_running_task_list

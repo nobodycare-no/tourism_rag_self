@@ -164,6 +164,11 @@ class ImportConfig:
         base_protocol = "https://" if self.minio_secure else "http://"
         return base_protocol + f"{self.minio_endpoint}"
 
+    @property
+    def city_collection_name(self) -> str:
+        """The configured city collection name, whose schema is managed by import."""
+        return self.tourism_cities_collection
+
 
 # ==================== 全局单例 ====================
 _config: Optional[ImportConfig] = None

@@ -15,7 +15,7 @@ from utils.bge_embedding import generate_embeddings
 from utils.llm_client import get_llm_client
 from utils.milvus_client import get_milvus_client
 from utils.milvus_search import create_hybrid_search_requests, hybrid_search
-from utils.mongo_history import get_recent_messages, save_chat_message, update_message_cities
+from utils.mongo_history import get_recent_messages, save_chat_message
 
 
 class NodeCitiesConfirm(NodeBase):
@@ -158,7 +158,7 @@ class NodeCitiesConfirm(NodeBase):
             logger.error("连接milvus失败")
             return query_results
 
-        collection_name = self.config.tourism_cities_collection
+        collection_name = self.config.city_collection_name
 
         embeddings = generate_embeddings(cities)
 
@@ -273,18 +273,6 @@ class NodeCitiesConfirm(NodeBase):
         answer = ''
 
         if confirmed:
-            # 批量获取未关联商品名的消息id
-            ids_to_update = []
-            for msg in history:
-                if not msg.get("city_names"):
-                    mid = msg.get("_id")
-                    if mid:
-                        ids_to_update.append(str(mid))
-
-            # 开始更新
-            if ids_to_update:
-                update_message_cities(ids_to_update, confirmed)
-
             cities = confirmed
             return cities, answer
 

@@ -1,350 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>文件导入服务</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f5f7fa;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-        .container {
-            width: 100%;
-            max-width: 800px;
-            background-color: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        h1 {
-            color: #2c3e50;
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        .upload-area {
-            border: 2px dashed #3498db;
-            border-radius: 8px;
-            padding: 40px;
-            text-align: center;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            margin-bottom: 20px;
-        }
-        .upload-area:hover {
-            background-color: #ecf6fd;
-        }
-        .upload-icon {
-            font-size: 48px;
-            color: #3498db;
-            margin-bottom: 10px;
-        }
-        .file-input {
-            display: none;
-        }
-        .btn {
-            background-color: #3498db;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: background-color 0.3s;
-        }
-        .btn:hover {
-            background-color: #2980b9;
-        }
-        .btn:disabled {
-            background-color: #bdc3c7;
-            cursor: not-allowed;
-        }
-        .file-list {
-            margin-top: 30px;
-        }
-        .file-item {
-            background-color: #fff;
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            padding: 15px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .file-info {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            margin-right: 20px;
-        }
-        .file-name {
-            font-weight: 600;
-            color: #333;
-        }
-        .file-size {
-            font-size: 12px;
-            color: #7f8c8d;
-            margin-top: 4px;
-        }
-        .status-badge {
-            padding: 5px 10px;
-            border-radius: 15px;
-            font-size: 12px;
-            font-weight: bold;
-            color: white;
-            min-width: 80px;
-            text-align: center;
-        }
-        .status-uploading { background-color: #f39c12; }
-        .status-processing { background-color: #3498db; }
-        .status-completed { background-color: #2ecc71; }
-        .status-error { background-color: #e74c3c; }
-        
-        /* 简单的进度条 */
-        .progress-bar-container {
-            width: 100%;
-            height: 4px;
-            background-color: #f0f0f0;
-            margin-top: 8px;
-            border-radius: 2px;
-            overflow: hidden;
-            display: none;
-        }
-        .progress-bar {
-            height: 100%;
-            background-color: #f39c12;
-            width: 0%;
-            transition: width 0.3s, background-color 0.3s;
-        }
-
-        /* 任务日志（可展开/收起） */
-        .log-details {
-            margin-top: 8px;
-            font-size: 12px;
-            color: #7f8c8d;
-        }
-        .log-details summary {
-            cursor: pointer;
-            user-select: none;
-            color: #6c7a89;
-        }
-        .log-list {
-            margin: 6px 0 0 16px;
-            padding: 0;
-        }
-        .log-list li {
-            margin: 2px 0;
-            line-height: 1.4;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅游智库 · 知识导入</title>
+  <style>
+    :root{--bg:#f4f6f8;--panel:#fff;--ink:#17212b;--muted:#71808d;--line:#e3e8ed;--accent:#1677ff;--ok:#159570;--bad:#d94b58;--warn:#c98216;--shadow:0 10px 30px #17212b12}
+    *{box-sizing:border-box} [v-cloak]{display:none!important}
+    body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Microsoft YaHei",sans-serif}
+    #app{max-width:1100px;margin:0 auto;padding:32px 22px 56px}
+    .top{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:26px}.eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.12em}.title{margin:4px 0 0;font-size:28px;letter-spacing:0}.sub{color:var(--muted);margin-top:5px}.count{color:var(--muted);font-size:13px}
+    .panel{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:8px}.drop{border:1px dashed #aebdcb;border-radius:8px;padding:38px 20px;text-align:center;cursor:pointer;transition:.2s;background:#fbfcfd}.drop:hover,.drop.drag{border-color:var(--accent);background:#f2f7ff}.drop-icon{font-size:30px;color:var(--accent)}.drop strong{display:block;font-size:16px;margin:7px 0 4px}.drop span{color:var(--muted);font-size:13px}.hidden{display:none}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}.stat{padding:17px 20px;border-right:1px solid var(--line)}.stat:last-child{border-right:0}.stat b{display:block;font-size:24px}.stat span{color:var(--muted);font-size:12px}.stat.ok b{color:var(--ok)}.stat.bad b{color:var(--bad)}.stat.active b{color:var(--accent)}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;padding:15px 20px;border-bottom:1px solid var(--line)}.toolbar strong{font-size:15px}.toolbar span{color:var(--muted);font-size:12px}
+    .list{padding:8px 20px 16px}.empty{text-align:center;color:var(--muted);padding:42px 10px}.row{display:grid;grid-template-columns:40px minmax(0,1fr) 170px 90px;gap:16px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.file-icon{width:36px;height:36px;border-radius:7px;display:grid;place-items:center;background:#edf4ff;color:var(--accent);font-weight:700;font-size:12px}.name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{color:var(--muted);font-size:12px;margin-top:3px}.progress{height:5px;background:#edf0f2;border-radius:9px;margin-top:9px;overflow:hidden}.bar{height:100%;background:var(--accent);transition:width .35s}.bar.ok{background:var(--ok)}.bar.bad{background:var(--bad)}.stage{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stage::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:#b8c2ca}.stage.processing::before{background:var(--accent);box-shadow:0 0 0 4px #1677ff18}.stage.completed::before{background:var(--ok)}.stage.failed::before{background:var(--bad)}.status{text-align:right;font-size:12px;font-weight:600;color:var(--muted)}.status.processing{color:var(--accent)}.status.completed{color:var(--ok)}.status.failed{color:var(--bad)}.details{grid-column:2/-1;color:var(--muted);font-size:12px}.details summary{cursor:pointer;color:#657582}.details ul{margin:7px 0 0;padding-left:18px;max-height:120px;overflow:auto}.details li{margin:3px 0}.details li.current{color:var(--accent)}
+    @media(max-width:700px){#app{padding:22px 12px}.top{display:block}.count{display:block;margin-top:12px}.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.row{grid-template-columns:36px minmax(0,1fr) 78px}.stage{grid-column:2}.status{grid-column:3;grid-row:1}.details{grid-column:2/-1}}
+  </style>
 </head>
 <body>
-
-<div class="container">
-    <h1>📄 知识库文件导入</h1>
-    
-    <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
-        <div class="upload-icon">☁️</div>
-        <p>点击或拖拽文件到此处 (PDF/MD)</p>
-        <input type="file" id="fileInput" class="file-input" multiple accept=".pdf,.md">
+<main id="app" v-cloak>
+  <header class="top"><div><div class="eyebrow">TOURISM KNOWLEDGE BASE</div><h1 class="title">知识导入</h1><div class="sub">上传 PDF 或 Markdown，实时查看每个文件的处理状态</div></div><div class="count" v-if="files.length">{{ completedCount }} / {{ files.length }} 个文件已完成</div></header>
+  <section class="panel">
+    <div class="drop" :class="{drag:isDragging}" @click="$refs.input.click()" @dragover.prevent="isDragging=true" @dragleave.prevent="isDragging=false" @drop.prevent="onDrop">
+      <div class="drop-icon">↑</div><strong>拖拽文件到这里，或点击选择</strong><span>支持 PDF、Markdown，可一次选择多个文件</span><input ref="input" class="hidden" type="file" multiple accept=".pdf,.md" @change="onChange">
     </div>
-
-    <div id="fileList" class="file-list">
-        <!-- 文件列表将在这里生成 -->
+    <div class="stats" v-if="files.length"><div class="stat"><b>{{ files.length }}</b><span>全部文件</span></div><div class="stat active"><b>{{ processingCount }}</b><span>处理中</span></div><div class="stat ok"><b>{{ completedCount }}</b><span>已完成</span></div><div class="stat bad"><b>{{ failedCount }}</b><span>失败</span></div></div>
+    <div class="toolbar" v-if="files.length"><strong>处理队列</strong><span>状态自动刷新，无需展开日志</span></div>
+    <div class="list">
+      <div class="empty" v-if="!files.length">还没有导入文件</div>
+      <article class="row" v-for="file in files" :key="file.id">
+        <div class="file-icon">{{ file.ext.toUpperCase() }}</div>
+        <div><div class="name" :title="file.name">{{ file.name }}</div><div class="meta">{{ file.size }} · {{ file.done.length }}/{{ file.totalSteps }} 个阶段完成</div><div class="progress"><div class="bar" :class="file.status" :style="{width:file.progress+'%'}"></div></div></div>
+        <div class="stage" :class="file.status">{{ file.currentStage }}</div><div class="status" :class="file.status">{{ statusText[file.status] }}</div>
+        <details class="details" v-if="file.logs.length"><summary>查看处理记录（{{ file.logs.length }}）</summary><ul><li v-for="(log,index) in file.logs" :key="index" :class="{current:index===file.logs.length-1 && file.status==='processing'}">{{ log }}</li></ul></details>
+      </article>
     </div>
-</div>
-
+  </section>
+</main>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 <script>
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('fileInput');
-    const fileList = document.getElementById('fileList');
-    
-    // 模拟后端API地址
-    const API_BASE = 'http://127.0.0.1:8000';
-
-    dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropZone.style.backgroundColor = '#ecf6fd';
-    });
-
-    dropZone.addEventListener('dragleave', (e) => {
-        e.preventDefault();
-        dropZone.style.backgroundColor = '';
-    });
-
-    dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.style.backgroundColor = '';
-        handleFiles(e.dataTransfer.files);
-    });
-
-    fileInput.addEventListener('change', (e) => {
-        handleFiles(e.target.files);
-    });
-
-    function handleFiles(files) {
-        Array.from(files).forEach(uploadFile);
-    }
-
-    function updateProgressBar(bar, percentage) {
-        bar.style.width = percentage + '%';
-        if (percentage >= 100) {
-            bar.style.backgroundColor = '#3498db'; // 蓝色
-        } else {
-            bar.style.backgroundColor = '#f39c12'; // 橘红色
-        }
-    }
-
-    async function uploadFile(file) {
-        // 创建文件项UI
-        const id = 'file-' + Math.random().toString(36).substr(2, 9);
-        const html = `
-            <div class="file-item" id="${id}">
-                <div class="file-info">
-                    <span class="file-name">${file.name}</span>
-                    <span class="file-size">${(file.size / 1024).toFixed(2)} KB</span>
-                    <div class="progress-bar-container">
-                        <div class="progress-bar"></div>
-                    </div>
-                    <details class="log-details">
-                        <summary>日志（点击展开）</summary>
-                        <ul class="log-list"></ul>
-                    </details>
-                </div>
-                <div class="status-badge status-uploading">上传中...</div>
-            </div>
-        `;
-        fileList.insertAdjacentHTML('afterbegin', html);
-        const itemEl = document.getElementById(id);
-        const statusBadge = itemEl.querySelector('.status-badge');
-        const progressBar = itemEl.querySelector('.progress-bar');
-        const progressContainer = itemEl.querySelector('.progress-bar-container');
-        const logDetails = itemEl.querySelector('.log-details');
-        const logSummary = itemEl.querySelector('.log-details summary');
-        const logListEl = itemEl.querySelector('.log-list');
-
-        // 构建FormData
-        const formData = new FormData();
-        formData.append('files', file);
-
-        try {
-            // 1. 上传文件
-            progressContainer.style.display = 'block';
-            // 模拟上传进度
-            updateProgressBar(progressBar, 50);
-
-            const response = await fetch(`${API_BASE}/upload`, {
-                method: 'POST',
-                body: formData
-            });
-
-            if (!response.ok) throw new Error('Upload failed');
-            
-            const result = await response.json();
-            const taskId = result.task_ids[0]; // 假设一次传一个或取第一个
-
-            // 上传完成，进入处理中，进度固定为30%
-            updateProgressBar(progressBar, 30);
-            statusBadge.textContent = '处理中...';
-            statusBadge.className = 'status-badge status-processing';
-
-            // 2. 轮询状态
-            pollStatus(taskId, itemEl);
-
-        } catch (error) {
-            console.error(error);
-            statusBadge.textContent = '失败';
-            statusBadge.className = 'status-badge status-error';
-        }
-    }
-
-    function normalizeDoneLog(text) {
-        // 后端可能返回中文节点名，也可能已拼接“已完成”
-        if (typeof text !== 'string') return String(text);
-        return text.endsWith('已完成') ? text : `${text}已完成`;
-    }
-
-    function normalizeRunningLog(text) {
-        // 后端可能返回中文节点名，也可能已拼接“正在进行.../处理中...”
-        if (typeof text !== 'string') return String(text);
-        if (text.startsWith('正在进行')) return text.endsWith('...') ? text : `${text}...`;
-        return `正在进行${text}...`;
-    }
-
-    function renderLogs(itemEl, doneList, runningList) {
-        const logSummary = itemEl.querySelector('.log-details summary');
-        const logListEl = itemEl.querySelector('.log-list');
-        const logDetails = itemEl.querySelector('.log-details');
-
-        const done = Array.isArray(doneList) ? doneList : [];
-        const running = Array.isArray(runningList) ? runningList : [];
-
-        // 更新 summary（即使收起也能看到进度）
-        logSummary.textContent = `日志（已完成${done.length}，进行中${running.length}，点击展开）`;
-
-        // 清空并重建列表
-        logListEl.innerHTML = '';
-        const lines = [
-            ...done.map(normalizeDoneLog),
-            ...running.map(normalizeRunningLog),
-        ];
-
-        if (lines.length === 0) {
-            const li = document.createElement('li');
-            li.textContent = '暂无日志';
-            logListEl.appendChild(li);
-        } else {
-            for (const line of lines) {
-                const li = document.createElement('li');
-                li.textContent = line;
-                logListEl.appendChild(li);
-            }
-        }
-
-        // 如果没有任何日志，默认收起；否则保持用户选择
-        if (lines.length === 0) {
-            logDetails.open = false;
-        }
-    }
-
-    function pollStatus(taskId, itemEl) {
-        const statusBadge = itemEl.querySelector('.status-badge');
-        const progressBar = itemEl.querySelector('.progress-bar');
-        
-        const interval = setInterval(async () =>{
-            try {
-                const res = await fetch(`${API_BASE}/status/${taskId}`);
-                const data = await res.json();
-
-                // 渲染日志（done/running）
-                renderLogs(itemEl, data.done_list, data.running_list);
-                
-                if (data.status === 'completed') {
-                    statusBadge.textContent = '已完成';
-                    statusBadge.className = 'status-badge status-completed';
-                    updateProgressBar(progressBar, 100);
-                    clearInterval(interval);
-                } else if (data.status === 'processing') {
-                    // 保持处理中状态
-                    statusBadge.textContent = '处理中...';
-                    // 确保进度为30%
-                     updateProgressBar(progressBar, 30);
-                } else if (data.status === 'failed') {
-                    statusBadge.textContent = '失败';
-                    statusBadge.className = 'status-badge status-error';
-                    clearInterval(interval);
-                }
-            } catch (e) {
-                console.error('Polling error', e);
-            }
-        }, 2000); // 每2秒轮询一次
-    }
+const {createApp,ref,reactive,computed}=Vue;
+createApp({setup(){
+  const API='http://127.0.0.1:8000', files=ref([]), isDragging=ref(false), statusText={uploading:'上传中',processing:'处理中',completed:'已完成',failed:'失败'};
+  const completedCount=computed(()=>files.value.filter(f=>f.status==='completed').length), failedCount=computed(()=>files.value.filter(f=>f.status==='failed').length), processingCount=computed(()=>files.value.filter(f=>['uploading','processing'].includes(f.status)).length);
+  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  function makeFile(raw){const ext=(raw.name.split('.').pop()||'file').toLowerCase();return {id:crypto.randomUUID(),raw,name:raw.name,ext,size:(raw.size/1024).toFixed(1)+' KB',status:'uploading',progress:4,currentStage:'等待上传',done:[],running:[],logs:[],totalSteps:8,taskId:null};}
+  function addFiles(list){const incoming=Array.from(list).filter(f=>/\.(pdf|md)$/i.test(f.name)).map(raw=>reactive(makeFile(raw)));if(!incoming.length)return;files.value.push(...incoming);uploadBatch(incoming);}
+  async function uploadBatch(batch){try{const form=new FormData();batch.forEach(f=>form.append('files',f.raw));const res=await fetch(API+'/upload',{method:'POST',body:form});if(!res.ok)throw Error('上传请求失败（'+res.status+'）');const data=await res.json();const ids=data.task_ids||[];batch.forEach((f,i)=>{if(!ids[i])throw Error('服务端未返回第 '+(i+1)+' 个任务 ID');f.taskId=ids[i];f.status='processing';f.currentStage='任务已创建';f.progress=8;poll(f);});}catch(err){batch.forEach(f=>{f.status='failed';f.progress=100;f.currentStage=err.message;f.logs.push('错误：'+err.message);});}}
+  async function poll(file){while(file.status==='processing'){try{const res=await fetch(API+'/status/'+encodeURIComponent(file.taskId),{cache:'no-store'});if(!res.ok)throw Error('状态请求失败');const data=await res.json();file.done=Array.isArray(data.done_list)?data.done_list:[];file.running=Array.isArray(data.running_list)?data.running_list:[];file.logs=[...file.done.map(x=>'已完成：'+x),...file.running.map(x=>'进行中：'+x)];file.currentStage=file.running[0]||file.done[file.done.length-1]||'等待处理';file.progress=data.status==='completed'?100:Math.min(96,Math.max(8,Math.round(file.done.length/file.totalSteps*100)));if(data.status==='completed'){file.status='completed';file.currentStage='全部处理完成';file.progress=100;file.logs.push('全部处理完成');}else if(data.status==='failed'){file.status='failed';file.currentStage='处理失败';file.progress=100;file.logs.push('处理失败');}}catch(err){file.currentStage='正在重新获取状态';}if(file.status==='processing')await sleep(1200);}}
+  function onDrop(e){isDragging.value=false;addFiles(e.dataTransfer.files)}function onChange(e){addFiles(e.target.files);e.target.value=''}
+  return {files,isDragging,statusText,completedCount,failedCount,processingCount,onDrop,onChange};
+}}).mount('#app');
 </script>
-
 </body>
 </html>

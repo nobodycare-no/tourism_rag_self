@@ -2,6 +2,7 @@
 查询流程的接口定义
 """
 import uuid
+import asyncio
 from pathlib import Path
 
 import uvicorn
@@ -14,13 +15,26 @@ from processor.query_processor.main_graph import KBQueryWorkflow
 from utils.mongo_history import clear_history, get_recent_messages
 from utils.sse_utils import create_sse_queue, SSEEvent, push_to_session, sse_generator
 from utils.task_utils import update_task_status, TASK_STATUS_PROCESSING, get_task_result, TASK_STATUS_COMPLETED, \
-    TASK_STATUS_FAILED
+    TASK_STATUS_FAILED, add_done_task, reset_task
 # from tool.logger import logger
 # 1. 创建应用
 app = FastAPI(
     title="掌柜智库-查询API",
     description="此文档是掌柜智库查询流程的API接口说明"
 )
+
+
+def _handle_asyncio_exception(loop, context):
+    """Ignore expected Windows client-disconnect noise from SSE connections."""
+    exc = context.get("exception")
+    if isinstance(exc, ConnectionResetError) or getattr(exc, "winerror", None) == 10054:
+        return
+    loop.default_exception_handler(context)
+
+
+@app.on_event("startup")
+async def configure_asyncio_exception_handler():
+    asyncio.get_running_loop().set_exception_handler(_handle_asyncio_exception)
 
 # 2. 跨域
 app.add_middleware(
@@ -69,6 +83,9 @@ async def query(background_tasks: BackgroundTasks, request: QueryRequest):
     if is_stream:
         # 创建一个字典 存储对一个session_id : queue 结果队列
         create_sse_queue(session_id)
+    # session_id is also used as the progress key. Reset the previous query's
+    # node timeline before emitting the first event for this query.
+    reset_task(session_id)
     # 更新任务状态
     # 当前会话id作为key! 整体装填处于运行中！
     update_task_status(session_id, TASK_STATUS_PROCESSING,is_stream)
@@ -108,8 +125,14 @@ def run_query_graph(session_id: str, user_query: str, is_stream: bool = True):
 
     try:
         workflow = KBQueryWorkflow()
-        for chunk in workflow.run(init_state, stream=is_stream):
-            print(chunk)
+        if is_stream:
+            # Use update mode so the SSE progress stream contains the actual
+            # LangGraph node names instead of only the final state snapshots.
+            for chunk in workflow.graph.stream(init_state, stream_mode="updates"):
+                for node_name in chunk:
+                    add_done_task(session_id, node_name, is_stream=True)
+        else:
+            workflow.run(init_state, stream=False)
         update_task_status(session_id, TASK_STATUS_COMPLETED, is_stream)
     except Exception as e:
         print(f"流程执行异常: {e}")
