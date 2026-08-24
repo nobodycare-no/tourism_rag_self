@@ -1,0 +1,95 @@
+
+
+source /usr-data/venvs/model_services/bin/activate
+
+CUDA_VISIBLE_DEVICES=0 \
+nohup python -m vllm.entrypoints.openai.api_server \
+  --host 127.0.0.1 \
+  --port 6006 \
+  --model /usr-data/models/Qwen/Qwen3-8B \
+  --served-model-name qwen3-8b \
+  --api-key sk-atguigu \
+  --dtype auto \
+  --gpu-memory-utilization 0.85 \
+  --max-model-len 8192 \
+  --trust-remote-code  >/usr-data/log/qwen.log 2>&1 &
+
+
+BGE 服务后台启动命令
+====================
+
+使用前先进入存放三个 Python 服务文件的 deploy 目录：
+
+    cd /你的项目路径/deploy
+    mkdir -p /usr-data/log
+
+下面三个服务都使用 6008 端口，三者只能选择一个启动，不能同时启动。
+
+
+方案一：只启动 BGE-M3 embedding 服务
+--------------------------------------
+
+    nohup uvicorn bge_m3_service:app --host 127.0.0.1 --port 6008 >/usr-data/log/bge_m3.log 2>&1 & echo $! >/usr-data/log/bge_m3.pid
+
+提供接口：
+
+    POST /embeddings
+
+
+方案二：只启动 BGE reranker 服务
+--------------------------------
+
+    nohup uvicorn bge_reranker_service:app --host 127.0.0.1 --port 6008 >/usr-data/log/reranker.log 2>&1 & echo $! >/usr-data/log/reranker.pid
+
+提供接口：
+
+    POST /v1/rerank
+
+
+方案三：同时启动 BGE-M3 和 BGE reranker 服务
+----------------------------------------------
+
+    nohup uvicorn bge_embedding_reranker_service:app --host 127.0.0.1 --port 6008 >/usr-data/log/embedding_reranker.log 2>&1 & echo $! >/usr-data/log/embedding_reranker.pid
+
+提供接口：
+
+    POST /embeddings
+    POST /v1/rerank
+
+
+查看服务日志
+------------
+
+    tail -f /usr-data/log/bge_m3.log
+    tail -f /usr-data/log/reranker.log
+    tail -f /usr-data/log/embedding_reranker.log
+
+
+检查服务状态
+------------
+
+    curl http://127.0.0.1:6008/health
+
+
+停止方案一：BGE-M3 embedding 服务
+----------------------------------
+
+    kill $(cat /usr-data/log/bge_m3.pid)
+
+
+停止方案二：BGE reranker 服务
+------------------------------
+
+    kill $(cat /usr-data/log/reranker.pid)
+
+
+停止方案三：组合服务
+--------------------
+
+    kill $(cat /usr-data/log/embedding_reranker.pid)
+
+
+确认进程已经停止
+----------------
+
+    ps -ef | grep -E "bge_m3_service|bge_reranker_service|bge_embedding_reranker_service" | grep -v grep
