@@ -12,8 +12,8 @@ from processor.import_processor.base import BaseNode, setup_logging
 from processor.import_processor.exceptions import StateFieldError
 from processor.import_processor.prompt.item_name_recognition import ITEM_SYSTEM_PROMPT, ITEM_NAME_USER_PROMPT_TEMPLATE
 from processor.import_processor.state import ImportGraphState
-from utils.bge_embedding import generate_embeddings
-from utils.llm_client import get_llm_client
+from utils.bge_m3_embedding_http_util import generate_embeddings
+from utils.llm_client_txt_util import get_llm_client
 from utils.milvus_client import get_milvus_client
 from utils.escape_milvus_string import escape_milvus_string
 from utils.city_identity import normalize_city

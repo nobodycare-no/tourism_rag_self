@@ -4,7 +4,7 @@ from typing import Any
 from processor.query_processor.base import NodeBase
 from processor.query_processor.state import QueryGraphState
 from processor.query_processor.logger import logger
-from utils.reranker_http import rerank_documents
+from utils.bge_rerank_http_util import rerank_documents
 
 # -----------------------------
 # Rerank / TopK 全局常量

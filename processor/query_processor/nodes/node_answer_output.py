@@ -8,7 +8,7 @@ from processor.query_processor.logger import logger
 
 from processor.query_processor.base import NodeBase
 from processor.query_processor.state import QueryGraphState
-from utils.llm_client import get_llm_client
+from utils.llm_client_txt_util import get_llm_client
 from utils.mongo_history import save_chat_message
 from utils.sse_utils import push_to_session, SSEEvent
 from utils.task_utils import add_done_task, set_task_result

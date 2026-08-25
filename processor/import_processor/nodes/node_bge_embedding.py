@@ -4,7 +4,7 @@ from typing import Any
 from processor.import_processor.base import BaseNode, setup_logging
 from processor.import_processor.exceptions import StateFieldError
 from processor.import_processor.state import ImportGraphState
-from utils.bge_embedding import generate_embeddings
+from utils.bge_m3_embedding_http_util import generate_embeddings
 
 
 class NodeBGEEmbedding(BaseNode):

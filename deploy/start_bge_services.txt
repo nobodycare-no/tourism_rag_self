@@ -14,6 +14,12 @@ nohup python -m vllm.entrypoints.openai.api_server \
   --max-model-len 8192 \
   --trust-remote-code  >/usr-data/log/qwen.log 2>&1 &
 
+在对应目录model_services启动
+cd /root/autodl-tmp/apps/model_services/
+nohup uvicorn bge_embedding_reranker_service:app --host 127.0.0.1 --port 6008 >/usr-data/log/embedding_reranker.log 2>&1 & echo $! >/usr-data/log/embedding_reranker.pid
+
+
+
 
 BGE 服务后台启动命令
 ====================
@@ -93,3 +99,81 @@ BGE 服务后台启动命令
 ----------------
 
     ps -ef | grep -E "bge_m3_service|bge_reranker_service|bge_embedding_reranker_service" | grep -v grep
+
+
+验证三个模型服务是否正常
+========================
+
+以下命令用于验证：
+
+    6006：Qwen3-8B vLLM 文本模型
+    6008：BGE-M3 embedding 模型
+    6008：BGE reranker 模型
+
+请在 AutoDL 服务器上执行：
+
+cat > /tmp/check_model_services.sh <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+
+QWEN_BASE_URL="${QWEN_BASE_URL:-http://127.0.0.1:6006/v1}"
+BGE_BASE_URL="${BGE_BASE_URL:-http://127.0.0.1:6008}"
+QWEN_API_KEY="${QWEN_API_KEY:-${TEXT_LLM_OPENAI_API_KEY:-sk-atguigu}}"
+
+echo "检查 Qwen vLLM 进程..."
+QWEN_PID="$(pgrep -f 'vllm.*api_server' | head -1 || true)"
+if [ -z "${QWEN_PID}" ]; then
+    echo "失败：没有找到 Qwen vLLM 进程。"
+    exit 1
+fi
+ps -p "${QWEN_PID}" -o pid,cmd
+
+echo "检查 BGE 组合服务进程..."
+BGE_PID="$(pgrep -f 'bge_embedding_reranker_service:app' | head -1 || true)"
+if [ -z "${BGE_PID}" ]; then
+    echo "失败：没有找到 BGE 组合服务进程。"
+    exit 1
+fi
+ps -p "${BGE_PID}" -o pid,cmd
+
+echo "检查 Qwen /v1/models..."
+curl --fail --silent --show-error --max-time 30 \
+    "${QWEN_BASE_URL}/models" \
+    -H "Authorization: Bearer ${QWEN_API_KEY}" \
+    >/tmp/qwen_models_check.json
+python -c "import json; d=json.load(open('/tmp/qwen_models_check.json')); assert d.get('data'), f'Qwen 没有返回模型: {d}'; print('Qwen /v1/models: OK', [x.get('id') for x in d['data']])"
+
+echo "检查 Qwen /v1/chat/completions..."
+curl --fail --silent --show-error --max-time 120 \
+    "${QWEN_BASE_URL}/chat/completions" \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer ${QWEN_API_KEY}" \
+    -d '{"model":"qwen3-8b","messages":[{"role":"user","content":"请只回复：Qwen服务正常"}],"temperature":0.1,"stream":false}' \
+    >/tmp/qwen_chat_check.json
+python -c "import json; d=json.load(open('/tmp/qwen_chat_check.json')); assert d.get('choices') and d['choices'][0].get('message'), f'Qwen 返回格式错误: {d}'; print('Qwen /v1/chat/completions: OK')"
+
+echo "检查 BGE /health..."
+curl --fail --silent --show-error --max-time 30 \
+    "${BGE_BASE_URL}/health" >/tmp/bge_health_check.json
+python -c "import json; d=json.load(open('/tmp/bge_health_check.json')); assert d.get('status') == 'ok', f'BGE 健康检查失败: {d}'; print('BGE /health: OK，两个 BGE 模型均已加载')"
+
+echo "检查 BGE-M3 /embeddings..."
+curl --fail --silent --show-error --max-time 120 \
+    "${BGE_BASE_URL}/embeddings" \
+    -H "Content-Type: application/json" \
+    -d '{"embedding_documents":["测试 BGE-M3 embedding 服务"]}' \
+    >/tmp/bge_embedding_check.json
+python -c "import json; d=json.load(open('/tmp/bge_embedding_check.json')); dense=d.get('dense'); sparse=d.get('sparse'); assert isinstance(dense,list) and len(dense)==1 and dense[0], f'dense 返回错误: {d}'; assert isinstance(sparse,list) and len(sparse)==1, f'sparse 返回错误: {d}'; print('BGE /embeddings: OK，dense维度=',len(dense[0]),'sparse非零项=',len(sparse[0]))"
+
+echo "检查 BGE reranker /v1/rerank..."
+curl --fail --silent --show-error --max-time 120 \
+    "${BGE_BASE_URL}/v1/rerank" \
+    -H "Content-Type: application/json" \
+    -d '{"query":"如何测量交流电压？","documents":["交流电压测量需要选择 V AC 档位。","电阻测量前需要断电。"]}' \
+    >/tmp/bge_rerank_check.json
+python -c "import json; d=json.load(open('/tmp/bge_rerank_check.json')); scores=d.get('scores'); assert isinstance(scores,list) and len(scores)==2 and all(isinstance(x,(int,float)) for x in scores), f'rerank 返回错误: {d}'; print('BGE /v1/rerank: OK，scores=',scores)"
+
+echo "三个模型服务验证完成：全部正常。"
+SH
+
+bash /tmp/check_model_services.sh

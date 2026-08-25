@@ -1,4 +1,4 @@
-from utils.bge_embedding import generate_embeddings
+from utils.bge_m3_embedding_http_util import generate_embeddings
 
 res = generate_embeddings(["你好"])
 

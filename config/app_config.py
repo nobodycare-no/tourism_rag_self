@@ -70,6 +70,25 @@ class ImportConfig:
         default_factory=lambda: float(os.getenv("LLM_DEFAULT_TEMPERATURE", "0.1"))
     )
 
+    # ==================== 文本模型 vLLM 配置 ====================
+    # 通过 VLLM_ENABLE 控制文本模型是否切换到自部署的 vLLM 服务。
+    vllm_enable: bool = field(
+        default_factory=lambda: os.getenv("VLLM_ENABLE", "0").strip().lower()
+        in {"1", "true", "yes", "y", "on"}
+    )
+    # 文本模型 vLLM 服务的 OpenAI 兼容接口地址，通常需要以 /v1 结尾。
+    text_llm_openai_api_base: str = field(
+        default_factory=lambda: os.getenv("TEXT_LLM_OPENAI_API_BASE", "")
+    )
+    # 文本模型 vLLM 服务的鉴权 Token。
+    text_llm_openai_api_key: str = field(
+        default_factory=lambda: os.getenv("TEXT_LLM_OPENAI_API_KEY", "")
+    )
+    # 文本模型 vLLM 服务发布的模型名称，例如 qwen3-8b。
+    text_llm_default_model: str = field(
+        default_factory=lambda: os.getenv("TEXT_LLM_DEFAULT_MODEL", "")
+    )
+
     # ==================== tavily 配置 ====================
     tavily_base_url: str = field(
         default_factory=lambda: os.getenv("MCP_DASHSCOPE_BASE_URL", "")

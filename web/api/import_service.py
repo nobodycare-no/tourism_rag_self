@@ -206,6 +206,6 @@ async def get_task_progress(task_id: str):
 
 
 if __name__ == "__main__":
-    from utils.bge_embedding import generate_embeddings
+    from utils.bge_m3_embedding_http_util import generate_embeddings
     generate_embeddings(["预热"])              # ← 加这一行
     uvicorn.run(app=app, host="127.0.0.1", port=8000)

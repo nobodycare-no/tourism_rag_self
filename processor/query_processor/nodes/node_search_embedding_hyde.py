@@ -6,8 +6,8 @@ from processor.query_processor.base import NodeBase
 from processor.query_processor.prompt.search_embedding_hyde import HYDE_PROMPT
 from processor.query_processor.state import QueryGraphState
 from processor.query_processor.logger import logger
-from utils.bge_embedding import generate_embeddings
-from utils.llm_client import get_llm_client
+from utils.bge_m3_embedding_http_util import generate_embeddings
+from utils.llm_client_txt_util import get_llm_client
 from utils.milvus_client import get_milvus_client
 from utils.milvus_search import create_hybrid_search_requests, hybrid_search
 
